@@ -3,6 +3,94 @@
 
 void Exercise1::Start()
 {
-	// Implementation of Start method
-	std::cout << "Hello Exercise1!\n";
+    unsigned int N;
+    unsigned int T;
+    cout << "insert vector length" << endl;
+    cin >> N;
+    cout << "insert therad amount" << endl;
+    cin >> T;
+    double timeInitSecuential, timeEndSecuential;
+    vector<int> x(N), y(N);
+
+    int num_threads;
+    double timeCritIni, timeCritEnd;
+    double timeGlobalInit, timeGlobalEnd;
+    double* timeThreadsInit, *timeThreadsEnd;
+    double* timeBarrier;
+
+    cout << "------------------------------------" << endl;
+
+    //secuencial
+    timeInitSecuential = omp_get_wtime();
+    for (int i = 1; i < N; i++) {
+        x[i] = y[i - 1] * 2;
+        y[i] = y[i] + i;
+    }
+    timeEndSecuential = omp_get_wtime();
+
+
+
+    //paralel
+    timeGlobalInit = omp_get_wtime();
+    #pragma omp parallel num_threads(T)
+    {
+        #pragma omp master
+        {
+            num_threads = omp_get_num_threads();
+            timeThreadsInit = new double[num_threads];
+            timeThreadsEnd = new double[num_threads];
+            timeBarrier = new double[num_threads];
+        }
+
+        #pragma omp barrier
+
+        int thread_number = omp_get_thread_num();
+
+        #pragma omp critical
+        {
+            timeThreadsInit[thread_number] = omp_get_wtime();
+        }
+
+        //Sección Crítica de cada hilo que evalue el propio for the omp
+        #pragma omp for
+
+        for (int i = 1; i < N; i++) { //sección crítica
+            x[i] = y[i - 1] + 2;
+            y[i] = y[i] + i;
+        }
+    }
+
+#pragma omp critical
+    {
+        timeThreadsEnd[omp_get_thread_num()] = omp_get_wtime();
+    }
+
+#pragma omp barrier
+
+#pragma omp critical
+    {
+        timeBarrier[omp_get_thread_num()] = omp_get_wtime();
+    }
+
+#pragma omp master
+    {
+		for (int i = 0; i < num_threads; i++)
+		{
+			cout << "Thread " << i << " Time in section: " << (timeThreadsEnd[i] - timeThreadsInit[i]) << " seconds" << endl;
+            cout << "Thread " << i << " Time in barrier: " << (timeBarrier[i] - timeThreadsEnd[i]) << " seconds" << endl;
+        }
+
+        delete[] timeThreadsInit;
+        delete[] timeThreadsEnd;
+        delete[] timeBarrier;
+    }
+    timeGlobalEnd = omp_get_wtime();
+
+    cout << "--------------RESULTS--------------" << endl;
+    cout << "Secuential Time: " << (timeEndSecuential - timeInitSecuential) << " seconds" << endl;
+    cout << "Paralel Time: " << (timeGlobalEnd - timeGlobalInit) << " seconds" << endl;
+    cout << "-----------------------------------" << endl;
+
+    //double overhead = (timeGlobalEnd - timeGlobalInit) - maxThreadTime;
+    //cout << "Overhead Time: " << overhead << " seconds" << endl;
 }
