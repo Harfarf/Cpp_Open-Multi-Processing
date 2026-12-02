@@ -13,6 +13,7 @@ void Exercise1::Start()
     vector<int> x(N), y(N);
 
     int num_threads;
+    double maxThreadTime = 0.0;
     double timeCritIni, timeCritEnd;
     double timeGlobalInit, timeGlobalEnd;
     double* timeThreadsInit, *timeThreadsEnd;
@@ -20,7 +21,7 @@ void Exercise1::Start()
 
     cout << "------------------------------------" << endl;
 
-    //secuencial
+    // Secuencial
     timeInitSecuential = omp_get_wtime();
     for (int i = 1; i < N; i++) {
         x[i] = y[i - 1] * 2;
@@ -30,7 +31,7 @@ void Exercise1::Start()
 
 
 
-    //paralel
+    // Paralel
     timeGlobalInit = omp_get_wtime();
     #pragma omp parallel num_threads(T)
     {
@@ -78,10 +79,6 @@ void Exercise1::Start()
 			    cout << "Thread " << i << " Time in section: " << (timeThreadsEnd[i] - timeThreadsInit[i]) << " seconds" << endl;
                 cout << "Thread " << i << " Time in barrier: " << (timeBarrier[i] - timeThreadsEnd[i]) << " seconds" << endl;
             }
-
-            delete[] timeThreadsInit;
-            delete[] timeThreadsEnd;
-            delete[] timeBarrier;
         }
     }
 
@@ -93,6 +90,24 @@ void Exercise1::Start()
     cout << "Paralel Time: " << (timeGlobalEnd - timeGlobalInit) << " seconds" << endl;
     cout << "-----------------------------------" << endl;
 
-    //double overhead = (timeGlobalEnd - timeGlobalInit) - maxThreadTime;
-    //cout << "Overhead Time: " << overhead << " seconds" << endl;
+
+    // Overhead
+    for (int i = 0; i < num_threads; i++)
+    {
+        double threadTime = timeThreadsEnd[i] - timeThreadsInit[i];
+
+        if (threadTime > maxThreadTime)
+        {
+            maxThreadTime = threadTime;
+        }
+    }
+
+    double overhead = (timeGlobalEnd - timeGlobalInit) - maxThreadTime;
+    cout << "Overhead Time: " << overhead << " seconds" << endl;
+
+
+	// Clean up memory
+    delete[] timeThreadsInit;
+    delete[] timeThreadsEnd;
+    delete[] timeBarrier;
 }
