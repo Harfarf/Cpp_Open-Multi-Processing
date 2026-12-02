@@ -3,6 +3,8 @@
 
 int main()
 {
-    std::cout << "Hello World!\n";
-    Exercise1();
+	Exercise1 exercise1;
+	exercise1.Start();
+
+	return 0;
 }
