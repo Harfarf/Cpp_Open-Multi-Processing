@@ -9,15 +9,17 @@ void Exercise1::Start()
     cin >> N;
     cout << "insert therad amount" << endl;
     cin >> T;
+
     double timeInitSecuential, timeEndSecuential;
     vector<int> x(N), y(N);
 
     int num_threads;
-    double maxThreadTime = 0.0;
     double timeCritIni, timeCritEnd;
-    double timeGlobalInit, timeGlobalEnd;
-    double* timeThreadsInit, *timeThreadsEnd;
-    double* timeBarrier;
+    double timeParallelInit, timeParalelEnd;
+    double* timeThreadsInit, * timeThreadsEnd;
+    double* timeBarrierInit, * timeBarrierEnd;
+    double slowestThreadTime = 0.0;
+    double slowestBarrierTime = 0.0;
 
     cout << "------------------------------------" << endl;
 
@@ -32,7 +34,7 @@ void Exercise1::Start()
 
 
     // Paralel
-    timeGlobalInit = omp_get_wtime();
+    timeParallelInit = omp_get_wtime();
     #pragma omp parallel num_threads(T)
     {
         #pragma omp master
@@ -40,7 +42,8 @@ void Exercise1::Start()
             num_threads = omp_get_num_threads();
             timeThreadsInit = new double[num_threads];
             timeThreadsEnd = new double[num_threads];
-            timeBarrier = new double[num_threads];
+            timeBarrierInit = new double[num_threads];
+            timeBarrierEnd = new double[num_threads];
         }
 
         #pragma omp barrier
@@ -61,53 +64,62 @@ void Exercise1::Start()
         #pragma omp critical
         {
             timeThreadsEnd[thread_number] = omp_get_wtime();
+            timeBarrierInit[thread_number] = omp_get_wtime();
         }
 
         #pragma omp barrier
 
         #pragma omp critical
         {
-            timeBarrier[thread_number] = omp_get_wtime();
+            timeBarrierEnd[thread_number] = omp_get_wtime();
         }
-
-        #pragma omp barrier
 
         #pragma omp master
         {
-		    for (int i = 0; i < num_threads; i++)
-		    {
-			    cout << "Thread " << i << " Time in section: " << (timeThreadsEnd[i] - timeThreadsInit[i]) << " seconds" << endl;
-                cout << "Thread " << i << " Time in barrier: " << (timeBarrier[i] - timeThreadsEnd[i]) << " seconds" << endl;
+            for (int i = 0; i < num_threads; i++)
+            {
+                cout << "Thread " << i << " Time in section: " << (timeThreadsEnd[i] - timeThreadsInit[i]) << " seconds" << endl;
+                cout << "Thread " << i << " Time in barrier: " << (timeBarrierEnd[i] - timeBarrierInit[i]) << " seconds" << endl;
             }
         }
     }
 
-    timeGlobalEnd = omp_get_wtime();
-
-    
-    cout << "--------------RESULTS--------------" << endl;
-    cout << "Secuential Time: " << (timeEndSecuential - timeInitSecuential) << " seconds" << endl;
-    cout << "Paralel Time: " << (timeGlobalEnd - timeGlobalInit) << " seconds" << endl;
-    cout << "-----------------------------------" << endl;
+    timeParalelEnd = omp_get_wtime();
 
 
     // Overhead
     for (int i = 0; i < num_threads; i++)
     {
         double threadTime = timeThreadsEnd[i] - timeThreadsInit[i];
+        double barrierTime = timeBarrierEnd[i] - timeBarrierInit[i];
 
-        if (threadTime > maxThreadTime)
+        if (threadTime > slowestThreadTime)
         {
-            maxThreadTime = threadTime;
+            slowestThreadTime = threadTime;
+        }
+
+        if (barrierTime > slowestBarrierTime)
+        {
+            slowestBarrierTime = barrierTime;
         }
     }
 
-    double overhead = (timeGlobalEnd - timeGlobalInit) - maxThreadTime;
-    cout << "Overhead Time: " << overhead << " seconds" << endl;
+    double overhead = (timeParalelEnd - timeParallelInit) - slowestThreadTime - slowestBarrierTime;
+
+
+
+    cout << "--------------RESULTS--------------" << endl;
+    cout << "Secuential Time: " << (timeEndSecuential - timeInitSecuential) << " seconds" << endl;
+    cout << "Paralel Time: " << (timeParalelEnd - timeParallelInit) << " seconds" << endl;
+    cout << "-----------------------------------" << endl;
+    cout << "Estimated parallel region creation/destruction overhead (" << num_threads << " threads): " << overhead << " seconds" << endl;
+    cout << "-----------------------------------" << endl;
+
 
 
 	// Clean up memory
     delete[] timeThreadsInit;
     delete[] timeThreadsEnd;
-    delete[] timeBarrier;
+    delete[] timeBarrierInit;
+    delete[] timeBarrierEnd;
 }
