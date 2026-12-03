@@ -17,9 +17,11 @@ void Exercise1::Start()
     double timeParallelInit, timeParalelEnd;
     double* timeThreadsInit, * timeThreadsEnd;
     double* timeForLoopInit, * timeForLoopEnd;
+    double* timeCriticalInit, * timeCriticalEnd;
     double* timeBarrierInit, * timeBarrierEnd;
     double slowestThreadTime = 0.0;
     double slowestBarrierTime = 0.0;
+    double slowestCriticalTime = 0.0;
 
     cout << "------------------------------------" << endl;
 
@@ -46,6 +48,8 @@ void Exercise1::Start()
             timeBarrierEnd = new double[num_threads];
 			timeForLoopInit = new double[num_threads];
 			timeForLoopEnd = new double[num_threads];
+			timeCriticalInit = new double[num_threads];
+			timeCriticalEnd = new double[num_threads];
         }
 
         #pragma omp barrier
@@ -67,6 +71,13 @@ void Exercise1::Start()
         #pragma omp barrier
 
         timeBarrierEnd[thread_number] = omp_get_wtime();
+
+        timeCriticalInit[thread_number] = omp_get_wtime();
+        #pragma omp critical
+        {
+        }
+        timeCriticalEnd[thread_number] = omp_get_wtime();
+
         timeThreadsEnd[thread_number] = omp_get_wtime();
     }
     timeParalelEnd = omp_get_wtime();
@@ -75,7 +86,8 @@ void Exercise1::Start()
     {
         cout << "Thread " << i << " Time in section: " << (timeThreadsEnd[i] - timeThreadsInit[i]) << " seconds" << endl;
         cout << "Thread " << i << " Time in barrier: " << (timeBarrierEnd[i] - timeBarrierInit[i]) << " seconds" << endl;
-        cout << "Thread " << i << " Time in critical section: " << (timeForLoopEnd[i] - timeForLoopInit[i]) << " seconds" << endl;
+        cout << "Thread " << i << " Time in loop section: " << (timeForLoopEnd[i] - timeForLoopInit[i]) << " seconds" << endl;
+        cout << "Thread " << i << " Time in critical section: " << (timeCriticalEnd[i] - timeCriticalInit[i]) << " seconds" << endl;
     }
 
 
@@ -84,21 +96,16 @@ void Exercise1::Start()
     {
         double threadTime = timeForLoopEnd[i] - timeForLoopInit[i];
         double barrierTime = timeBarrierEnd[i] - timeBarrierInit[i];
+        double criticalTime = timeCriticalEnd[i] - timeCriticalInit[i];
 
-        if (threadTime > slowestThreadTime)
-        {
-            slowestThreadTime = threadTime;
-        }
-
-        if (barrierTime > slowestBarrierTime)
-        {
-            slowestBarrierTime = barrierTime;
-        }
+        if (threadTime > slowestThreadTime) slowestThreadTime = threadTime;
+        if (barrierTime > slowestBarrierTime) slowestBarrierTime = barrierTime;
+        if (criticalTime > slowestCriticalTime) slowestCriticalTime = criticalTime;
     }
 
     double totalParallelTime = timeParalelEnd - timeParallelInit;
 	double totalSecuentialTime = timeEndSecuential - timeInitSecuential;
-    double overhead = totalParallelTime - slowestThreadTime - slowestBarrierTime;
+    double overhead = totalParallelTime - slowestThreadTime - slowestBarrierTime - slowestCriticalTime;
 
 
     cout << "--------------RESULTS--------------" << endl;
@@ -108,6 +115,7 @@ void Exercise1::Start()
     cout << "Slowest Thread Time (Computation Time): " << slowestThreadTime << " seconds" << endl;
     cout << "Slowest Barrier Time (Synchronization Time): " << slowestBarrierTime << " seconds" << endl;
     cout << "Estimated parallel region creation/destruction overhead (" << num_threads << " threads): " << overhead << " seconds" << endl;
+    cout << "Critical Section Time: " << slowestCriticalTime << " seconds" << endl;
     cout << "-----------------------------------" << endl;
 
 
@@ -119,4 +127,6 @@ void Exercise1::Start()
     delete[] timeBarrierEnd;
 	delete[] timeForLoopInit;
 	delete[] timeForLoopEnd;
+	delete[] timeCriticalInit;
+	delete[] timeCriticalEnd;
 }
