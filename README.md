@@ -1,6 +1,6 @@
 # OpenMP en C++
 
-## (1) Paralelizar bucle for
+## (1) Paralelizar un Bucle for
 
 El ejercicio consiste en paralelizar el siguiente bucle utilizando OpenMP:
 
@@ -34,4 +34,4 @@ Tanto el coste de creación y destrucción de la región paralela como el de la 
 
 Por tanto, la paralelización resulta contraproducente cuando el tamaño del vector es pequeño o se utilizan demasiados hilos, ya que el overhead de OpenMP supera el tiempo que se ahorra al repartir el trabajo. En cambio, puede resultar beneficiosa con vectores grandes y un número adecuado de hilos, donde el ahorro de tiempo en el cálculo compensa los costes de paralelización y sincronización.
 
-## (2) Paralelizar Media de una matriz
+## (2) Paralelizar la Media de una Matriz
