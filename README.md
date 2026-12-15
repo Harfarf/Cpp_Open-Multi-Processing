@@ -2,7 +2,7 @@
 
 ## Paralelizar usando OpenMP
 
-El ejercico consiste en paralelizar el siguiente bucle utilizando OpenMP:
+El ejercicio consiste en paralelizar el siguiente bucle utilizando OpenMP:
 
 ```cpp
 for (int i = 1; i < N; i++) {
