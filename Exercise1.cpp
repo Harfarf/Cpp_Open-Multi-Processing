@@ -3,15 +3,15 @@
 
 void Exercise1::Start()
 {
-    unsigned int N;
-    unsigned int T;
+    unsigned int VectorLength;
+    unsigned int ThreadAmount;
     cout << "insert vector length" << endl;
-    cin >> N;
-    cout << "insert therad amount" << endl;
-    cin >> T;
+    cin >> VectorLength;
+    cout << "insert thread amount" << endl;
+    cin >> ThreadAmount;
 
     double timeInitSecuential, timeEndSecuential;
-    vector<int> x(N), y(N);
+    vector<int> x(VectorLength), y(VectorLength);
 
     int num_threads;
     double timeParallelInit, timeParalelEnd;
@@ -27,7 +27,7 @@ void Exercise1::Start()
 
     // Secuencial
     timeInitSecuential = omp_get_wtime();
-    for (int i = 1; i < N; i++) {
+    for (int i = 1; i < VectorLength; i++) {
         x[i] = y[i - 1] * 2;
         y[i] = y[i] + i;
     }
@@ -37,7 +37,7 @@ void Exercise1::Start()
 
     // Paralel
     timeParallelInit = omp_get_wtime();
-    #pragma omp parallel num_threads(T)
+    #pragma omp parallel num_threads(ThreadAmount)
     {
         #pragma omp master
         {
@@ -60,7 +60,7 @@ void Exercise1::Start()
         timeForLoopInit[thread_number] = omp_get_wtime();
 
         #pragma omp for nowait //Critical section - each thread executes its own for loop
-		for (int i = 1; i < N; i++) {
+		for (int i = 1; i < VectorLength; i++) {
             x[i] = y[i - 1] * 2;
             y[i] = y[i] + i;
         }

@@ -1,21 +1,21 @@
 # OpenMP en C++
 
-## (1) Paralelizar un Bucle for
+## (1) Paralelizar un bucle `for`
 
 El ejercicio consiste en paralelizar el siguiente bucle utilizando OpenMP:
 
 ```cpp
-for (int i = 1; i < N; i++) {
+for (int i = 1; i < VectorLength; i++) {
     x[i] = y[i-1] * 2;
     y[i] = y[i] + i;
 }
 ```
 
-Para ello, utilizamos #pragma omp parallel y #pragma omp for nowait para distribuir el bucle entre los hilos. Además, variamos el tamaño del vector (N) y el número de hilos (T) para medir el overhead de la creación y destrucción de la región paralela, el coste de las barreras de sincronización y el de entrar y salir de una sección crítica.
+Para ello, utilizamos `#pragma omp parallel` y `#pragma omp for nowait` para distribuir el bucle entre los hilos. Además, variamos el tamaño del vector (`VectorLength`) y el número de hilos (`ThreadAmount`) para medir el overhead de la creación y destrucción de la región paralela, el coste de las barreras de sincronización y el de entrar y salir de una sección crítica.
 
 ### Resultados
 
-| N | Hilos | Secuencial (s) | Paralelo (s) | Overhead región paralela (s) | Barrera (s) | Sección crítica (s) |
+| Vector Length | Thread Amount | Secuencial (s) | Paralelo (s) | Overhead región paralela (s) | Barrera (s) | Sección crítica (s) |
 |---:|---:|---:|---:|---:|---:|---:|
 | 10 | 10 | 9.00e-7 | 6.757e-4 | 6.605e-4 | 3.10e-6 | 5.00e-6 |
 | 1000 | 10 | 1.48e-5 | 7.253e-4 | 7.056e-4 | 2.80e-6 | 5.10e-6 |
@@ -34,4 +34,8 @@ Tanto el coste de creación y destrucción de la región paralela como el de la 
 
 Por tanto, la paralelización resulta contraproducente cuando el tamaño del vector es pequeño o se utilizan demasiados hilos, ya que el overhead de OpenMP supera el tiempo que se ahorra al repartir el trabajo. En cambio, puede resultar beneficiosa con vectores grandes y un número adecuado de hilos, donde el ahorro de tiempo en el cálculo compensa los costes de paralelización y sincronización.
 
-## (2) Paralelizar la Media de una Matriz
+## (2) Paralelizar el cálculo de la media de una matriz
+
+### Resultados
+
+### Conclusiones
