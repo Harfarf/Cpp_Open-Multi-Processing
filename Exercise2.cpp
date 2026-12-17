@@ -45,8 +45,6 @@ void Exercise2::Start()
 			}
 		}
 
-        #pragma omp barrier
-
         #pragma omp single
         {
 		    matrixAverageParalel /= (MatrixRows * MatrixColums);
