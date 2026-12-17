@@ -35,5 +35,26 @@ void Exercise2::Start()
     matrixAverage /= (MatrixRows * MatrixColums);
 
     // Paralel
+    double matrixAverageParalel = 0;
+    #pragma omp parallel num_threads(ThreadAmount)
+    {
+        #pragma omp for reduction(+:matrixAverageParalel)
+		for (int row = 0; row < MatrixRows; row++) {
+			for (int column = 0; column < MatrixColums; column++) {
+                matrixAverageParalel += matrix[row][column];
+			}
+		}
 
+        #pragma omp barrier
+
+        #pragma omp single
+        {
+		    matrixAverageParalel /= (MatrixRows * MatrixColums);
+        }
+
+    }
+
+    cout << "--------------RESULTS--------------" << endl;
+	printf("Matrix Average (Secuential): %f\n", matrixAverage);
+	printf("Matrix Average (Parallel): %f\n", matrixAverageParalel);
 }
