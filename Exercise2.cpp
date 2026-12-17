@@ -38,7 +38,7 @@ void Exercise2::Start()
     double matrixAverageParalel = 0;
     #pragma omp parallel num_threads(ThreadAmount)
     {
-        #pragma omp for reduction(+:matrixAverageParalel)
+        #pragma omp for collapse(2) reduction(+:matrixAverageParalel)
 		for (int row = 0; row < MatrixRows; row++) {
 			for (int column = 0; column < MatrixColums; column++) {
                 matrixAverageParalel += matrix[row][column];
