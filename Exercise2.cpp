@@ -25,6 +25,7 @@ void Exercise2::Start()
 
 
     int total_thread_amount;
+    double slowestThreadTime = 0.0;
     double matrixAverage = 0;
     double matrixAverageParalel = 0;
 	vector<vector<double>> matrix = GenerateMatrix(MatrixRows, MatrixColums);
@@ -76,10 +77,25 @@ void Exercise2::Start()
 	timeEndParallel = omp_get_wtime();
 
 
+
+    // Overhead
+    for (int i = 0; i < total_thread_amount; i++)
+    {
+        double threadTime = timeEndForLoop[i] - timeInitForLoop[i];
+        if (threadTime > slowestThreadTime) slowestThreadTime = threadTime;
+    }
+
+
+
     cout << "--------------RESULTS--------------" << endl;
+    printf("Thread Amount: %u, Matrix Size: %u x %u\n", ThreadAmount, MatrixRows, MatrixColums);
 	printf("Matrix Average (Secuential): %f\n", matrixAverage);
 	printf("Matrix Average (Parallel): %f\n", matrixAverageParalel);
     cout << "-----------------------------------" << endl;
+    printf("Secuential Time: %f seconds\n", timeEndSecuential - timeInitSecuential);
+	printf("Parallel Time: %f seconds\n", timeEndParallel - timeInitParallel);
+	printf("For loop average time: %f seconds\n", slowestThreadTime);
+	printf("Overhead Time: %f seconds\n", (timeEndParallel - timeInitParallel) - slowestThreadTime);
 
 
     // Clean up memory
