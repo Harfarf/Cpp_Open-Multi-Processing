@@ -23,27 +23,49 @@ void Exercise2::Start()
     cout << "insert matrix columns" << endl;
     cin >> MatrixColums;
 
+
+    int total_thread_amount;
+    double matrixAverage = 0;
+    double matrixAverageParalel = 0;
 	vector<vector<double>> matrix = GenerateMatrix(MatrixRows, MatrixColums);
+    double timeInitSecuential, timeEndSecuential;
+    double timeInitParallel, timeEndParallel;
+    double* timeInitForLoop, * timeEndForLoop;
+
 
     // Secuencial
-    double matrixAverage = 0;
+    timeInitSecuential = omp_get_wtime();
     for (int row = 0; row < MatrixRows; row++) {
         for (int column = 0; column < MatrixColums; column++) {
             matrixAverage += matrix[row][column];
         }
     }
     matrixAverage /= (MatrixRows * MatrixColums);
+    timeEndSecuential = omp_get_wtime();
+
 
     // Paralel
-    double matrixAverageParalel = 0;
+    timeInitParallel = omp_get_wtime();
     #pragma omp parallel num_threads(ThreadAmount)
     {
+        #pragma omp master
+        {
+            total_thread_amount = omp_get_num_threads();
+            timeInitForLoop = new double[total_thread_amount];
+            timeEndForLoop = new double[total_thread_amount];
+        }
+
+        #pragma omp barrier
+        int current_thread_number = omp_get_thread_num();
+
+        timeInitForLoop[current_thread_number] = omp_get_wtime();
         #pragma omp for collapse(2) reduction(+:matrixAverageParalel)
 		for (int row = 0; row < MatrixRows; row++) {
 			for (int column = 0; column < MatrixColums; column++) {
                 matrixAverageParalel += matrix[row][column];
 			}
 		}
+        timeEndForLoop[current_thread_number] = omp_get_wtime();
 
         #pragma omp single
         {
@@ -51,8 +73,17 @@ void Exercise2::Start()
         }
 
     }
+	timeEndParallel = omp_get_wtime();
+
 
     cout << "--------------RESULTS--------------" << endl;
 	printf("Matrix Average (Secuential): %f\n", matrixAverage);
 	printf("Matrix Average (Parallel): %f\n", matrixAverageParalel);
+    cout << "-----------------------------------" << endl;
+
+
+    // Clean up memory
+    delete[] timeInitForLoop;
+    delete[] timeEndForLoop;
+
 }
