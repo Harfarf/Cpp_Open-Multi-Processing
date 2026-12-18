@@ -36,6 +36,38 @@ Por tanto, la paralelización resulta contraproducente cuando el tamaño del vec
 
 ## (2) Paralelizar el cálculo de la media de una matriz
 
+El ejercicio consiste en calcular la media de los valores alojados en una matriz:
+
+```cpp
+for (int row = 0; row < MatrixRows; row++) {
+    for (int column = 0; column < MatrixColums; column++) {
+        matrixAverage += matrix[row][column];
+    }
+}
+matrixAverage /= (MatrixRows * MatrixColums);
+```
+
+Para ello, utilizamos `#pragma omp parallel` y `#pragma omp for collapse(2) reduction(+:matrixAverageParalel)` para unir las iteraciones de los dos bucles y repartirlas entre los hilos, sumando los resultados. La división final se hace en un `#pragma omp single` para que solo un hilo la ejecute. Además, variamos el tamaño de la matriz y el número de hilos (`ThreadAmount`) para medir el tiempo de cálculo del hilo más lento y el overhead de la región paralela frente a la solución secuencial.
+
 ### Resultados
 
+| Tamaño | Hilos | Secuencial (s) | Paralelo (s) | Tiempo de cálculo (s) | Overhead región paralela (s) | Aceleración |
+|---:|---:|---:|---:|---:|---:|---:|
+| 100 × 100 | 10 | 8.1e-5 | 8.19e-4 | 7.4e-5 | 7.45e-4 | 0.10 |
+| 100 × 100 | 50 | 8.1e-5 | 3.525e-3 | 1.04e-4 | 3.421e-3 | 0.02 |
+| 100 × 200 | 4 | 1.60e-4 | 1.120e-3 | 6.6e-5 | 1.054e-3 | 0.14 |
+| 100 × 200 | 16 | 1.61e-4 | 1.215e-3 | 1.26e-4 | 1.089e-3 | 0.13 |
+| 1000 × 1000 | 4 | 8.019e-3 | 2.907e-3 | 2.316e-3 | 5.92e-4 | 2.76 |
+| 1000 × 1000 | 16 | 8.106e-3 | 3.081e-3 | 1.946e-3 | 1.135e-3 | 2.63 |
+| 4000 × 4000 | 4 | 1.29514e-1 | 3.4578e-2 | 3.4127e-2 | 4.51e-4 | 3.75 |
+| 4000 × 4000 | 16 | 1.29375e-1 | 3.1342e-2 | 3.0182e-2 | 1.160e-3 | 4.13 |
+
 ### Conclusiones
+
+En base a los resultados, el overhead de la región paralela crece al aumentar el número de hilos: en una matriz de 100×100 pasa de 0,7 ms con 10 hilos a 3,4 ms con 50. La media calculada en paralelo coincide con la secuencial en todas las ejecuciones.
+
+Con matrices pequeñas ese coste supera el tiempo del cálculo. En 100×200 el secuencial tarda unos 0,16 ms y el paralelo se queda en torno a 1,1 ms, tanto con 4 hilos como con 16. La función es demasiado pequeña y casi todo el tiempo se va en crear la región paralela.
+
+A partir de 1000×1000 el cálculo ya compensa. Con 4 hilos se baja de unos 8 ms a 2,9 ms. Con 16 hilos el tiempo total empeora un poco, hasta 3,1 ms, porque el overhead pasa de 0,6 ms a 1,1 ms. En 4000×4000 la diferencia es más clara: de unos 129 ms en secuencial se pasa a 35 ms con 4 hilos y a 31 ms con 16. Usar más hilos no reduce el tiempo en la misma proporción.
+
+Por tanto, la paralelización resulta contraproducente cuando el tamaño de la matriz es pequeño o se utilizan demasiados hilos, ya que el overhead de OpenMP supera el tiempo que se ahorra al repartir el trabajo. En cambio, puede resultar beneficiosa con matrices grandes y un número reducido de hilos, donde el ahorro de tiempo en el cálculo compensa los costes de la paralelización.
