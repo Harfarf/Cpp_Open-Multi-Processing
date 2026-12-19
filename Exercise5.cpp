@@ -88,12 +88,14 @@ vector<double> Exercise5::JacobiParallel(vector<vector<double>> coefficients, ve
 		timeEndForLoop[current_thread_number] = omp_get_wtime();
 	}
 
+	// Overhead
 	for (int i = 0; i < total_thread_amount; i++)
 	{
 		double threadTime = timeEndForLoop[i] - timeInitForLoop[i];
 		if (threadTime > slowestThreadTime) slowestThreadTime = threadTime;
 	}
 
+	// Clean up memory
 	delete[] timeInitForLoop;
 	delete[] timeEndForLoop;
 

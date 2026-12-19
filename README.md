@@ -167,7 +167,8 @@ En todos los casos el paralelo tarda más que el secuencial. Con arrays pequeño
 
 Al aumentar el tamaño del array, el paralelo se acerca un poco al secuencial: con 20 elementos es unas 0.01 veces el secuencial, y con 1000 llega a 0.31. Aun así sigue siendo más lento. En 1000 elementos el cálculo ya ocupa casi todo el tiempo paralelo, y el overhead es pequeño, pero usar 4 hilos apenas cambia el resultado respecto a 2.
 
-Esto ocurre porque el `#pragma omp ordered` obliga a hacer las comparaciones e intercambios en el mismo orden que en la versión secuencial. Los hilos se reparten las iteraciones, pero luego esperan turno para entrar en ese bloque, así que el trabajo útil sigue siendo casi en serie.
+Esto ocurre porque el `#pragma omp ordered` obliga a hacer las comparaciones e intercambios en el mismo orden que en la versión secuencial. Los hilos se reparten las iteraciones del segundo bucle, pero luego esperan su turno para entrar en ese pragma, así que el trabajo útil sigue siendo casi en serie.
+También realizamos pruebas aplicando `#pragma omp for` al primer bucle, pero esa variante obtuvo un rendimiento todavía menor.
 
 Por tanto, esta paralelización de Bubble Sort resulta contraproducente: el `ordered` impide aprovechar de verdad los hilos, y usar más hilos aumenta las esperas y el overhead sin reducir el tiempo de ordenación.
 
