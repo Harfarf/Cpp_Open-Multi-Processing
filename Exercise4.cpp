@@ -34,9 +34,9 @@ void Exercise4::Start()
 	vector<int> arrayParallel = myArray;
 	PrintArray(myArray);
 
-	bool secuentialSwapped, parallelSwapped;
 
 	// Secuencial (Bubble Sort)
+	bool secuentialSwapped;
 	int arraySize = arraySecuential.size();
 	for (int i = 0; i < arraySize - 1; i++) {
 		secuentialSwapped = false;
@@ -53,7 +53,26 @@ void Exercise4::Start()
 	// Paralel (Bubble Sort)
 	#pragma omp parallel num_threads(ThreadAmount)
 	{
-		
+		for (int i = 0; i < arraySize - 1; i++) {
+
+			bool parallelSwapped = false;
+
+			#pragma omp for ordered reduction(||:parallelSwapped)
+			for (int j = 0; j < arraySize - i - 1; j++) {
+
+				#pragma omp ordered
+				{
+					if (arrayParallel[j] > arrayParallel[j + 1]) {
+						swap(arrayParallel[j], arrayParallel[j + 1]);
+						parallelSwapped = true;
+					}
+				}
+			}
+
+			if (!parallelSwapped) {
+				break;
+			}
+		}
 	}
 
 
