@@ -3,6 +3,7 @@
 #include "Exercise2.h"
 #include "Exercise3.h"
 #include "Exercise4.h"
+#include "Exercise5.h"
 
 int main()
 {
@@ -15,8 +16,11 @@ int main()
 	/*Exercise3 exercise3;
 	exercise3.Start();*/
 
-	Exercise4 exercise4;
-	exercise4.Start();
+	/*Exercise4 exercise4;
+	exercise4.Start();*/
+
+	Exercise5 exercise5;
+	exercise5.Start();
 
 	return 0;
 }

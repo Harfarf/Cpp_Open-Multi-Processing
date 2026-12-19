@@ -11,4 +11,3 @@ class Exercise4
 		vector<int> GenerateArray(int length);
 		void PrintArray(vector<int> arrayToDisplay);
 };
-

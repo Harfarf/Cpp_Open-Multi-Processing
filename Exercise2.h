@@ -10,4 +10,3 @@ class Exercise2
 		void Start();
 		vector<vector<double>> GenerateMatrix(int rows, int columns);
 };
-
