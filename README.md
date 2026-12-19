@@ -35,6 +35,8 @@ Tanto el coste de creación y destrucción de la región paralela como el de la 
 Por tanto, la paralelización resulta contraproducente cuando el tamaño del vector es pequeño o se utilizan demasiados hilos, ya que el overhead de OpenMP supera el tiempo que se ahorra al repartir el trabajo. En cambio, puede resultar beneficiosa con vectores grandes y un número adecuado de hilos, donde el ahorro de tiempo en el cálculo compensa los costes de paralelización y sincronización.
 
 
+
+<br><br>
 ## (2) Paralelizar el cálculo de la media de una matriz
 
 El ejercicio consiste en calcular la media de los valores alojados en una matriz:
@@ -74,6 +76,8 @@ A partir de 1000×1000 el cálculo ya compensa, y el paralelo tarda menos que el
 Por tanto, la paralelización puede ser beneficiosa para matrices grandes y un número reducido de hilos, donde el ahorro de tiempo en el cálculo compensa los costes de la paralelización. En cambio, se vuelve contraproducente cuando el tamaño de la matriz es pequeño o se utilizan demasiados hilos, ya que el overhead de OpenMP supera el tiempo que se ahorra al repartir el trabajo.
 
 
+
+<br><br>
 ## (3) Aproximación numérica de pi mediante la regla del trapecio
 
 El ejercicio consiste en aproximar pi con la regla del trapecio sobre la integral de 0 a 1 de `4 / (1 + x^2)`:
@@ -114,3 +118,33 @@ Con pocos trapecios el overhead de la región paralela supera el tiempo del cál
 A partir de un millón de trapecios el cálculo ya si compensa, y el paralelo tarda menos que el secuencial. Con muchos trapecios, usar más hilos sigue bajando el tiempo, pero no en la misma proporción, y el overhead sigue creciendo.
 
 Por tanto, la paralelización sería contraproducente cuando el número de trapecios es pequeño o se utilizan demasiados hilos para ese tamaño, ya que el overhead de OpenMP supera el tiempo que se ahorra al repartir el trabajo. Sin embargo, puede volverse beneficiosa al utilizar muchos trapecios y pocos hilos, donde el ahorro de tiempo en el cálculo compensa los costes de la paralelización.
+
+
+
+<br><br>
+## (4) Paralelizar un algoritmo de ordenación secuencial (Bubble Sort)
+
+El ejercicio consiste en ordenar un array con el algoritmo Bubble Sort, que compara elementos consecutivos e intercambia los que están en el orden incorrecto:
+
+```cpp
+for (int i = 0; i < arraySize - 1; i++) {
+    swapped = false;
+
+    for (int j = 0; j < arraySize - i - 1; j++) {
+        if (array[j] > array[j + 1]) {
+            swap(array[j], array[j + 1]);
+            swapped = true;
+        }
+    }
+
+    if (!swapped) break;
+}
+```
+
+En cada vuelta, el bucle interior recorre el array y va dejando el valor más grande al final. Si en una vuelta no se hace ningún intercambio, el array ya está ordenado y el algoritmo termina.
+
+Para ello, utilizamos `#pragma omp parallel` para crear la región paralela. El bucle exterior se mantiene igual, y en cada vuelta utilizamos `#pragma omp for ordered reduction(||:parallelSwapped)` para repartir las iteraciones del bucle interior entre los hilos y combinar si alguno ha hecho un intercambio. Las comparaciones e intercambios se hacen en un `#pragma omp ordered`, para que se ejecuten en el mismo orden que en la versión secuencial, ya que cada iteración puede modificar elementos que usa la siguiente. Al terminar el `omp for` hay una barrera implícita, así que todos los hilos esperan ahí antes de empezar la siguiente vuelta. Además, variamos el tamaño del array y el número de hilos para medir el tiempo de la ordenación frente a la solución secuencial.
+
+### Resultados
+
+### Conclusiones
