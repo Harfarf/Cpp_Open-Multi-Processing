@@ -147,4 +147,10 @@ Para ello, utilizamos `#pragma omp parallel` para crear la región paralela. El 
 
 ### Resultados
 
+| Tamaño | Hilos | Secuencial (s) | Paralelo (s) | Tiempo de cálculo (s) | Overhead región paralela (s) | Veces respecto al secuencial |
+|---:|---:|---:|---:|---:|---:|---:|
+| 20 | 2 | 5e-6 | 5.79e-4 | 1.38e-4 | 4.41e-4 | 0.01 |
+| 20 | 5 | 5e-6 | 1.803e-3 | 4.11e-4 | 1.393e-3 | 0.003 |
+| 50 | 2 | 2.9e-5 | 9.43e-4 | 3.91e-4 | 5.53e-4 | 0.03 |
+
 ### Conclusiones
