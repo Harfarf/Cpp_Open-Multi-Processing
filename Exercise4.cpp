@@ -38,10 +38,11 @@ void Exercise4::Start()
 	double timeInitSecuential, timeEndSecuential;
 	double timeInitParallel, timeEndParallel;
 	double* timeInitForLoop, * timeEndForLoop;
+	bool parallelSwapped = false;
+	bool secuentialSwapped = false;
 
 
 	// Secuencial (Bubble Sort)
-	bool secuentialSwapped;
 	int arraySize = arraySecuential.size();
 	timeInitSecuential = omp_get_wtime();
 	for (int i = 0; i < arraySize - 1; i++) {
@@ -74,7 +75,10 @@ void Exercise4::Start()
 		timeInitForLoop[current_thread_number] = omp_get_wtime();
 		for (int i = 0; i < arraySize - 1; i++) {
 
-			bool parallelSwapped = false;
+			#pragma omp single
+			{
+				parallelSwapped = false;
+			}
 
 			#pragma omp for ordered reduction(||:parallelSwapped)
 			for (int j = 0; j < arraySize - i - 1; j++) {
