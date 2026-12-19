@@ -143,14 +143,30 @@ for (int i = 0; i < arraySize - 1; i++) {
 
 En cada vuelta, el bucle interior recorre el array y va dejando el valor más grande al final. Si en una vuelta no se hace ningún intercambio, el array ya está ordenado y el algoritmo termina.
 
-Para ello, utilizamos `#pragma omp parallel` para crear la región paralela. El bucle exterior se mantiene igual. Al empezar cada vuelta, el reinicio de `parallelSwapped` se hace en un `#pragma omp single` para que solo un hilo lo ejecute, y después utilizamos `#pragma omp for ordered reduction(||:parallelSwapped)` para repartir las iteraciones del bucle interior entre todos los hilos y combinar si alguno ha hecho un intercambio. Las comparaciones e intercambios se hacen en un `#pragma omp ordered`, para que se ejecuten en el mismo orden que en la versión secuencial, ya que cada iteración puede modificar elementos que usa la siguiente. Al terminar el `omp for` hay una barrera implícita, así que todos los hilos esperan ahí antes de empezar la siguiente vuelta. Además, variamos el tamaño del array y el número de hilos para medir el tiempo de cálculo del hilo más lento y el overhead de la región paralela frente a la solución secuencial, y comprobamos que el array ordenado en paralelo coincide con el secuencial.
+Para ello, utilizamos `#pragma omp parallel` para crear la región paralela. El bucle exterior se mantiene igual. Al empezar cada vuelta, el reinicio de `parallelSwapped` se hace en un `#pragma omp single` para que solo un hilo lo ejecute, y después utilizamos `#pragma omp for ordered reduction(||:parallelSwapped)` para repartir las iteraciones del bucle interior entre todos los hilos y combinar si alguno ha hecho un intercambio. Las comparaciones e intercambios se hacen en un `#pragma omp ordered`, para que se ejecuten en el mismo orden que en la versión secuencial, ya que cada iteración puede modificar elementos que usa la siguiente. Al terminar el `omp for` hay una barrera implícita, así que todos los hilos esperan ahí antes de empezar la siguiente vuelta. En la versión paralela todos los hilos recorren las vueltas hasta el final, para que todos lleguen a las mismas barreras de OpenMP. Además, variamos el tamaño del array y el número de hilos para medir el tiempo de cálculo del hilo más lento y el overhead de la región paralela frente a la solución secuencial, y comprobamos que el array ordenado en paralelo coincide con el secuencial.
 
 ### Resultados
 
 | Tamaño | Hilos | Secuencial (s) | Paralelo (s) | Tiempo de cálculo (s) | Overhead región paralela (s) | Veces respecto al secuencial |
 |---:|---:|---:|---:|---:|---:|---:|
-| 20 | 2 | 5e-6 | 5.79e-4 | 1.38e-4 | 4.41e-4 | 0.01 |
-| 20 | 5 | 5e-6 | 1.803e-3 | 4.11e-4 | 1.393e-3 | 0.003 |
-| 50 | 2 | 2.9e-5 | 9.43e-4 | 3.91e-4 | 5.53e-4 | 0.03 |
+| 20 | 2 | 5e-6 | 4.50e-4 | 1.45e-4 | 3.05e-4 | 0.01 |
+| 20 | 4 | 5e-6 | 1.694e-3 | 4.01e-4 | 1.294e-3 | 0.003 |
+| 50 | 2 | 2.9e-5 | 7.52e-4 | 3.94e-4 | 3.58e-4 | 0.04 |
+| 50 | 4 | 3.1e-5 | 1.860e-3 | 8.38e-4 | 1.022e-3 | 0.02 |
+| 200 | 2 | 5.35e-4 | 3.537e-3 | 3.126e-3 | 4.11e-4 | 0.15 |
+| 200 | 4 | 4.64e-4 | 5.849e-3 | 4.720e-3 | 1.130e-3 | 0.08 |
+| 1000 | 2 | 1.1787e-2 | 3.8305e-2 | 3.7874e-2 | 4.31e-4 | 0.31 |
+| 1000 | 4 | 1.2095e-2 | 3.8444e-2 | 3.7631e-2 | 8.13e-4 | 0.31 |
+| 200 | 50 | 4.65e-4 | 8.1949e-2 | 7.6836e-2 | 5.113e-3 | 0.006 |
 
 ### Conclusiones
+
+En base a los resultados, el overhead de la región paralela crece al aumentar el número de hilos. El array ordenado en paralelo coincide con el secuencial en todas las ejecuciones.
+
+En todos los casos el paralelo tarda más que el secuencial. Con arrays pequeños casi todo el tiempo se va en la región paralela y en las esperas del `ordered`. Con 20 elementos, pasar de 2 a 4 hilos empeora el tiempo paralelo. Con 200 elementos, 50 hilos tardan mucho más que 2 o 4.
+
+Al aumentar el tamaño del array, el paralelo se acerca un poco al secuencial: con 20 elementos es unas 0.01 veces el secuencial, y con 1000 llega a 0.31. Aun así sigue siendo más lento. En 1000 elementos el cálculo ya ocupa casi todo el tiempo paralelo, y el overhead es pequeño, pero usar 4 hilos apenas cambia el resultado respecto a 2.
+
+Esto ocurre porque el `#pragma omp ordered` obliga a hacer las comparaciones e intercambios en el mismo orden que en la versión secuencial. Los hilos se reparten las iteraciones, pero luego esperan turno para entrar en ese bloque, así que el trabajo útil sigue siendo casi en serie.
+
+Por tanto, esta paralelización de Bubble Sort resulta contraproducente: el `ordered` impide aprovechar de verdad los hilos, y usar más hilos aumenta las esperas y el overhead sin reducir el tiempo de ordenación.

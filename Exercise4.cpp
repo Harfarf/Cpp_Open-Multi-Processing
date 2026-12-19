@@ -92,9 +92,6 @@ void Exercise4::Start()
 				}
 			}
 
-			if (!parallelSwapped) {
-				break;
-			}
 		}
 		timeEndForLoop[current_thread_number] = omp_get_wtime();
 	}
