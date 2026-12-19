@@ -65,13 +65,13 @@ Para ello, utilizamos `#pragma omp parallel` y `#pragma omp for collapse(2) redu
 
 ### Conclusiones
 
-En base a los resultados, el overhead de la región paralela crece al aumentar el número de hilos: en una matriz de 100×100 pasa de 0,7 ms con 10 hilos a 3,4 ms con 50. La media calculada en paralelo coincide con la secuencial en todas las ejecuciones.
+En base a los resultados, el overhead de la región paralela crece al aumentar el número de hilos. La media calculada en paralelo coincide con la secuencial en todas las ejecuciones.
 
-Con matrices pequeñas ese coste supera el tiempo del cálculo. En 100×200 el secuencial tarda unos 0,16 ms y el paralelo se queda en torno a 1,1 ms, tanto con 4 hilos como con 16. La función es demasiado pequeña y casi todo el tiempo se va en crear la región paralela.
+Con matrices pequeñas el overhead de la región paralela supera el tiempo del cálculo. El paralelo tarda más que el secuencial, y pasar de pocos hilos a más solo aumenta ese overhead. El recorrido es demasiado corto y casi todo el tiempo se va en crear la región paralela.
 
-A partir de 1000×1000 el cálculo ya compensa. Con 4 hilos se baja de unos 8 ms a 2,9 ms. Con 16 hilos el tiempo total empeora un poco, hasta 3,1 ms, porque el overhead pasa de 0,6 ms a 1,1 ms. En 4000×4000 la diferencia es más clara: de unos 129 ms en secuencial se pasa a 35 ms con 4 hilos y a 31 ms con 16. Usar más hilos no reduce el tiempo en la misma proporción.
+A partir de 1000×1000 el cálculo ya compensa, y el paralelo tarda menos que el secuencial. Con pocos hilos la mejora es clara. Con más hilos el cálculo baja un poco, pero el overhead crece y el tiempo total apenas mejora, o incluso empeora. En la matriz más grande la diferencia con el secuencial es mayor, y usar más hilos sigue sin reducir el tiempo en la misma proporción.
 
-Por tanto, la paralelización resulta contraproducente cuando el tamaño de la matriz es pequeño o se utilizan demasiados hilos, ya que el overhead de OpenMP supera el tiempo que se ahorra al repartir el trabajo. En cambio, puede resultar beneficiosa con matrices grandes y un número reducido de hilos, donde el ahorro de tiempo en el cálculo compensa los costes de la paralelización.
+Por tanto, la paralelización puede ser beneficiosa para matrices grandes y un número reducido de hilos, donde el ahorro de tiempo en el cálculo compensa los costes de la paralelización. En cambio, se vuelve contraproducente cuando el tamaño de la matriz es pequeño o se utilizan demasiados hilos, ya que el overhead de OpenMP supera el tiempo que se ahorra al repartir el trabajo.
 
 
 ## (3) Aproximación numérica de pi mediante la regla del trapecio
@@ -113,4 +113,4 @@ Con pocos trapecios el overhead de la región paralela supera el tiempo del cál
 
 A partir de un millón de trapecios el cálculo ya si compensa, y el paralelo tarda menos que el secuencial. Con muchos trapecios, usar más hilos sigue bajando el tiempo, pero no en la misma proporción, y el overhead sigue creciendo.
 
-Por tanto, la paralelización resulta contraproducente cuando el número de trapecios es pequeño o se utilizan demasiados hilos para ese tamaño, ya que el overhead de OpenMP supera el tiempo que se ahorra al repartir el trabajo. En cambio, puede resultar beneficiosa con muchos trapecios y pocos hilos, donde el ahorro de tiempo en el cálculo compensa los costes de la paralelización.
+Por tanto, la paralelización sería contraproducente cuando el número de trapecios es pequeño o se utilizan demasiados hilos para ese tamaño, ya que el overhead de OpenMP supera el tiempo que se ahorra al repartir el trabajo. Sin embargo, puede volverse beneficiosa al utilizar muchos trapecios y pocos hilos, donde el ahorro de tiempo en el cálculo compensa los costes de la paralelización.
