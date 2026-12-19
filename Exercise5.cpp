@@ -51,9 +51,23 @@ vector<double> Exercise5::JacobiParallel(vector<vector<double>> coefficients, ve
 {
 	vector<double> parallelSolution(sampleSize, 0.0);
 	vector<double> nextSolution(sampleSize, 0.0);
+	int total_thread_amount;
+	double* timeInitForLoop, * timeEndForLoop;
+	slowestThreadTime = 0.0;
 
 	#pragma omp parallel num_threads(threadAmount)
 	{
+		#pragma omp master
+		{
+			total_thread_amount = omp_get_num_threads();
+			timeInitForLoop = new double[total_thread_amount];
+			timeEndForLoop = new double[total_thread_amount];
+		}
+
+		#pragma omp barrier
+		int current_thread_number = omp_get_thread_num();
+
+		timeInitForLoop[current_thread_number] = omp_get_wtime();
 		for (int iteration = 0; iteration < 100; iteration++) {
 			#pragma omp for
 			for (int row = 0; row < sampleSize; row++) {
@@ -71,7 +85,17 @@ vector<double> Exercise5::JacobiParallel(vector<vector<double>> coefficients, ve
 				parallelSolution[row] = nextSolution[row];
 			}
 		}
+		timeEndForLoop[current_thread_number] = omp_get_wtime();
 	}
+
+	for (int i = 0; i < total_thread_amount; i++)
+	{
+		double threadTime = timeEndForLoop[i] - timeInitForLoop[i];
+		if (threadTime > slowestThreadTime) slowestThreadTime = threadTime;
+	}
+
+	delete[] timeInitForLoop;
+	delete[] timeEndForLoop;
 
 	return parallelSolution;
 }
@@ -89,8 +113,20 @@ void Exercise5::Start()
 
 	auto [coefficients, independentTerms] = GenerateEquationSystem(sampleSize);
 
-	vector<double> sequentialSolution = Jacobi(coefficients, independentTerms, sampleSize);
-	vector<double> parallelSolution = JacobiParallel(coefficients, independentTerms, sampleSize, threadAmount);
+	double timeInitSecuential, timeEndSecuential;
+	double timeInitParallel, timeEndParallel;
+	vector<double> sequentialSolution;
+	vector<double> parallelSolution;
+
+	// Secuencial
+	timeInitSecuential = omp_get_wtime();
+	sequentialSolution = Jacobi(coefficients, independentTerms, sampleSize);
+	timeEndSecuential = omp_get_wtime();
+
+	// Paralel
+	timeInitParallel = omp_get_wtime();
+	parallelSolution = JacobiParallel(coefficients, independentTerms, sampleSize, threadAmount);
+	timeEndParallel = omp_get_wtime();
 
 	cout << "--------------RESULTS--------------" << endl;
 	printf("Thread Amount: %d, Sample Size: %d\n", threadAmount, sampleSize);
@@ -98,4 +134,9 @@ void Exercise5::Start()
 	PrintVector(sequentialSolution);
 	cout << "Parallel Result:" << endl;
 	PrintVector(parallelSolution);
+	cout << "-----------------------------------" << endl;
+	printf("Secuential Time: %f seconds\n", timeEndSecuential - timeInitSecuential);
+	printf("Parallel Time: %f seconds\n", timeEndParallel - timeInitParallel);
+	printf("For loop average time: %f seconds\n", slowestThreadTime);
+	printf("Overhead Time: %f seconds\n", (timeEndParallel - timeInitParallel) - slowestThreadTime);
 }
