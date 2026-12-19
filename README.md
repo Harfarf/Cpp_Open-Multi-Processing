@@ -34,6 +34,7 @@ Tanto el coste de creación y destrucción de la región paralela como el de la 
 
 Por tanto, la paralelización resulta contraproducente cuando el tamaño del vector es pequeño o se utilizan demasiados hilos, ya que el overhead de OpenMP supera el tiempo que se ahorra al repartir el trabajo. En cambio, puede resultar beneficiosa con vectores grandes y un número adecuado de hilos, donde el ahorro de tiempo en el cálculo compensa los costes de paralelización y sincronización.
 
+
 ## (2) Paralelizar el cálculo de la media de una matriz
 
 El ejercicio consiste en calcular la media de los valores alojados en una matriz:
@@ -51,7 +52,7 @@ Para ello, utilizamos `#pragma omp parallel` y `#pragma omp for collapse(2) redu
 
 ### Resultados
 
-| Tamaño | Hilos | Secuencial (s) | Paralelo (s) | Tiempo de cálculo (s) | Overhead región paralela (s) | Aceleración |
+| Tamaño | Hilos | Secuencial (s) | Paralelo (s) | Tiempo de cálculo (s) | Overhead región paralela (s) | Veces respecto al secuencial |
 |---:|---:|---:|---:|---:|---:|---:|
 | 100 × 100 | 10 | 8.1e-5 | 8.19e-4 | 7.4e-5 | 7.45e-4 | 0.10 |
 | 100 × 100 | 50 | 8.1e-5 | 3.525e-3 | 1.04e-4 | 3.421e-3 | 0.02 |
@@ -71,3 +72,45 @@ Con matrices pequeñas ese coste supera el tiempo del cálculo. En 100×200 el s
 A partir de 1000×1000 el cálculo ya compensa. Con 4 hilos se baja de unos 8 ms a 2,9 ms. Con 16 hilos el tiempo total empeora un poco, hasta 3,1 ms, porque el overhead pasa de 0,6 ms a 1,1 ms. En 4000×4000 la diferencia es más clara: de unos 129 ms en secuencial se pasa a 35 ms con 4 hilos y a 31 ms con 16. Usar más hilos no reduce el tiempo en la misma proporción.
 
 Por tanto, la paralelización resulta contraproducente cuando el tamaño de la matriz es pequeño o se utilizan demasiados hilos, ya que el overhead de OpenMP supera el tiempo que se ahorra al repartir el trabajo. En cambio, puede resultar beneficiosa con matrices grandes y un número reducido de hilos, donde el ahorro de tiempo en el cálculo compensa los costes de la paralelización.
+
+
+## (3) Aproximación numérica de pi mediante la regla del trapecio
+
+El ejercicio consiste en aproximar pi con la regla del trapecio sobre la integral de 0 a 1 de `4 / (1 + x^2)`:
+
+```cpp
+// Trapezoidal rule: pi = h * (0.5 * (f(a) + f(b)) + sum of the interior points)
+double sum = 0.0;
+for (int i = 1; i < trapezoidAmount; i++) {
+    double x = a + i * h;
+    sum += 4.0 / (1.0 + x * x);
+}
+double pi = h * (0.5 * (fa + fb) + sum);
+```
+
+`trapezoidAmount` es el número de trapecios. Si es más grande, cada trapecio es más estrecho y el resultado se acerca más a pi.
+
+Para ello, utilizamos `#pragma omp parallel` y `#pragma omp for reduction(+:sumParallel)` para repartir las iteraciones del bucle entre los hilos y sumar los resultados. El cálculo final se hace en un `#pragma omp master` para que solo un hilo lo ejecute. Además, variamos el número de trapecios y el número de hilos para medir el tiempo de cálculo del hilo más lento y el overhead de la región paralela frente a la solución secuencial.
+
+### Resultados
+
+| Trapecios | Hilos | Secuencial (s) | Paralelo (s) | Tiempo de cálculo (s) | Overhead región paralela (s) | Veces respecto al secuencial |
+|---:|---:|---:|---:|---:|---:|---:|
+| 100 | 5 | 0.000000 | 4.26e-4 | 2.7e-5 | 3.98e-4 | — |
+| 100 | 10 | 0.000000 | 7.50e-4 | 6.8e-5 | 6.83e-4 | — |
+| 10000 | 5 | 2.8e-5 | 4.35e-4 | 2.8e-5 | 4.07e-4 | 0.06 |
+| 10000 | 10 | 2.8e-5 | 7.51e-4 | 6.1e-5 | 6.90e-4 | 0.04 |
+| 1000000 | 5 | 2.878e-3 | 1.352e-3 | 7.33e-4 | 6.19e-4 | 2.13 |
+| 1000000 | 10 | 3.047e-3 | 1.460e-3 | 6.09e-4 | 8.51e-4 | 2.09 |
+| 100000000 | 5 | 2.91478e-1 | 6.7104e-2 | 6.5774e-2 | 1.330e-3 | 4.34 |
+| 100000000 | 50 | 2.88323e-1 | 5.2121e-2 | 4.7965e-2 | 4.157e-3 | 5.53 |
+
+### Conclusiones
+
+En base a los resultados, el overhead de la región paralela crece al aumentar el número de hilos. El valor de pi calculado en paralelo coincide con el secuencial en todas las ejecuciones. Con pocos trapecios la aproximación es peor: con 100 sale `3.141576`, y a partir de 10000 sale `3.141593`. Con 100 trapecios el tiempo secuencial se muestra como `0.000000`, así que no se puede comparar cuántas veces más rápido o más lento es el paralelo.
+
+Con pocos trapecios el overhead de la región paralela supera el tiempo del cálculo. La función es demasiado corta y casi todo el tiempo se va en crear la región paralela, así que usar más hilos solo empeora el resultado.
+
+A partir de un millón de trapecios el cálculo ya si compensa, y el paralelo tarda menos que el secuencial. Con muchos trapecios, usar más hilos sigue bajando el tiempo, pero no en la misma proporción, y el overhead sigue creciendo.
+
+Por tanto, la paralelización resulta contraproducente cuando el número de trapecios es pequeño o se utilizan demasiados hilos para ese tamaño, ya que el overhead de OpenMP supera el tiempo que se ahorra al repartir el trabajo. En cambio, puede resultar beneficiosa con muchos trapecios y pocos hilos, donde el ahorro de tiempo en el cálculo compensa los costes de la paralelización.
