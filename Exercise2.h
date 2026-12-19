@@ -8,5 +8,7 @@ class Exercise2
 {
 	public:
 		void Start();
+
+	private:
 		vector<vector<double>> GenerateMatrix(int rows, int columns);
 };
