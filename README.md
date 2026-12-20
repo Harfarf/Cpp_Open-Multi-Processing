@@ -54,7 +54,7 @@ Utilizamos `#pragma omp parallel` y `#pragma omp for collapse(2) reduction(+:mat
 
 ### Resultados
 
-| Tamaño | Hilos | Secuencial (s) | Paralelo (s) | Tiempo de cálculo (s) | Overhead región paralela (s) | Velocidad respecto al secuencial |
+| Tamaño | Hilos | Secuencial (s) | Paralelo (s) | Tiempo de cálculo (s) | Overhead región paralela (s) | Secuencial / paralelo |
 |---:|---:|---:|---:|---:|---:|---:|
 | 100 × 100 | 10 | 8.1e-5 | 8.19e-4 | 7.4e-5 | 7.45e-4 | 0.10 |
 | 100 × 100 | 50 | 8.1e-5 | 3.525e-3 | 1.04e-4 | 3.421e-3 | 0.02 |
@@ -99,7 +99,7 @@ Comenzamos utilizando `#pragma omp parallel` y `#pragma omp for reduction(+:sumP
 ### Resultados
 Variamos el número de trapecios y el número de hilos para medir el tiempo de cálculo del hilo más lento y el overhead de la región paralela frente a la solución secuencial.
 
-| Trapecios | Hilos | Pi | Secuencial (s) | Paralelo (s) | Tiempo de cálculo (s) | Overhead región paralela (s) | Velocidad respecto al secuencial |
+| Trapecios | Hilos | Pi | Secuencial (s) | Paralelo (s) | Tiempo de cálculo (s) | Overhead región paralela (s) | Secuencial / paralelo |
 |---:|---:|---:|---:|---:|---:|---:|---:|
 | 4 | 5 | 3.131176 | 0.000000 | 3.71e-4 | 7e-6 | 3.63e-4 | — |
 | 100 | 5 | 3.141576 | 0.000000 | 4.26e-4 | 2.7e-5 | 3.98e-4 | — |
@@ -150,7 +150,7 @@ Empezamos utilizando `#pragma omp parallel` para crear la región paralela. El b
 ### Resultados
 Variamos el tamaño del array y el número de hilos para medir el tiempo de cálculo del hilo más lento y el overhead de la región paralela frente a la solución secuencial, y comprobamos si el array ordenado en paralelo coincide con el secuencial.
 
-| Tamaño | Hilos | Secuencial (s) | Paralelo (s) | Tiempo de cálculo (s) | Overhead región paralela (s) | Velocidad respecto al secuencial |
+| Tamaño | Hilos | Secuencial (s) | Paralelo (s) | Tiempo de cálculo (s) | Overhead región paralela (s) | Secuencial / paralelo |
 |---:|---:|---:|---:|---:|---:|---:|
 | 20 | 2 | 5e-6 | 4.50e-4 | 1.45e-4 | 3.05e-4 | 0.01 |
 | 20 | 4 | 5e-6 | 1.694e-3 | 4.01e-4 | 1.294e-3 | 0.003 |
@@ -207,7 +207,7 @@ Utilizamos `#pragma omp parallel` para crear la región paralela. El bucle de it
 ### Resultados
 Variamos el tamaño de la muestra y el número de hilos para medir el tiempo de cálculo del hilo más lento y el overhead de la región paralela frente a la solución secuencial.
 
-| Tamaño | Hilos | Secuencial (s) | Paralelo (s) | Tiempo de cálculo (s) | Overhead región paralela (s) | Velocidad respecto al secuencial |
+| Tamaño | Hilos | Secuencial (s) | Paralelo (s) | Tiempo de cálculo (s) | Overhead región paralela (s) | Secuencial / paralelo |
 |---:|---:|---:|---:|---:|---:|---:|
 | 10 | 2 | 2.55e-4 | 9.28e-4 | 4.19e-4 | 5.09e-4 | 0.27 |
 | 10 | 15 | 2.89e-4 | 4.491e-3 | 2.520e-3 | 1.971e-3 | 0.06 |
