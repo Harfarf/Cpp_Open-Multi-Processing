@@ -94,9 +94,10 @@ double pi = h * (0.5 * (fa + fb) + sum);
 
 `trapezoidAmount` es el número de trapecios. Si es más grande, cada trapecio es más estrecho y el resultado se acerca más a pi.
 
-Comenzamos utilizando `#pragma omp parallel` y `#pragma omp for reduction(+:sumParallel)` para repartir las iteraciones del bucle entre los hilos y sumar los resultados. El cálculo final lo hacemos en un `#pragma omp master` para que solo un hilo lo ejecute. Además, variamos el número de trapecios y el número de hilos para medir el tiempo de cálculo del hilo más lento y el overhead de la región paralela frente a la solución secuencial.
+Comenzamos utilizando `#pragma omp parallel` y `#pragma omp for reduction(+:sumParallel)` para repartir las iteraciones del bucle entre los hilos y sumar los resultados. El cálculo final lo hacemos en un `#pragma omp master` para que solo un hilo lo ejecute. 
 
 ### Resultados
+Variamos el número de trapecios y el número de hilos para medir el tiempo de cálculo del hilo más lento y el overhead de la región paralela frente a la solución secuencial.
 
 | Trapecios | Hilos | Pi | Secuencial (s) | Paralelo (s) | Tiempo de cálculo (s) | Overhead región paralela (s) | Veces respecto al secuencial |
 |---:|---:|---:|---:|---:|---:|---:|---:|
@@ -144,10 +145,10 @@ for (int i = 0; i < arraySize - 1; i++) {
 
 En cada vuelta, el bucle interior recorre el array y va dejando el valor más grande al final. Si en una vuelta no hacemos ningún intercambio, el array ya está ordenado y el algoritmo termina.
 
-Para ello, utilizamos `#pragma omp parallel` para crear la región paralela. El bucle exterior lo mantenemos igual. Al empezar cada vuelta, el reinicio de `parallelSwapped` lo hacemos en un `#pragma omp single` para que solo un hilo lo ejecute, y después utilizamos `#pragma omp for ordered reduction(||:parallelSwapped)` para repartir las iteraciones del bucle interior entre todos los hilos y combinar si alguno ha hecho un intercambio. Las comparaciones e intercambios los hacemos en un `#pragma omp ordered`, para que las ejecutemos en el mismo orden que en la versión secuencial, ya que cada iteración puede modificar elementos que usa la siguiente. Al terminar el `omp for` hay una barrera implícita, así que todos los hilos esperan ahí antes de empezar la siguiente vuelta.
-En la versión paralela todos los hilos recorren las vueltas hasta el final, para que todos lleguen a las mismas barreras de OpenMP. Además, variamos el tamaño del array y el número de hilos para medir el tiempo de cálculo del hilo más lento y el overhead de la región paralela frente a la solución secuencial, y comprobamos que el array ordenado en paralelo coincide con el secuencial.
+Empezamos utilizando `#pragma omp parallel` para crear la región paralela. El bucle exterior lo mantenemos igual. Al empezar cada vuelta, el reinicio de `parallelSwapped` lo hacemos en un `#pragma omp single` para que solo un hilo lo ejecute, y después utilizamos `#pragma omp for ordered reduction(||:parallelSwapped)` para repartir las iteraciones del bucle interior entre todos los hilos y combinar si alguno ha hecho un intercambio. Las comparaciones e intercambios los hacemos en un `#pragma omp ordered`, para que las ejecutemos en el mismo orden que en la versión secuencial, ya que cada iteración puede modificar elementos que usa la siguiente. Al terminar el `omp for` hay una barrera implícita, así que todos los hilos esperan ahí antes de empezar la siguiente vuelta.
 
 ### Resultados
+Variamos el tamaño del array y el número de hilos para medir el tiempo de cálculo del hilo más lento y el overhead de la región paralela frente a la solución secuencial, y comprobamos si el array ordenado en paralelo coincide con el secuencial.
 
 | Tamaño | Hilos | Secuencial (s) | Paralelo (s) | Tiempo de cálculo (s) | Overhead región paralela (s) | Veces respecto al secuencial |
 |---:|---:|---:|---:|---:|---:|---:|
@@ -169,7 +170,7 @@ En todos los casos el paralelo tarda más que el secuencial. Con arrays pequeño
 
 Al aumentar el tamaño del array, el paralelo se acerca un poco al secuencial: con 20 elementos es unas 0.01 veces el secuencial, y con 1000 llega a 0.31. Aun así sigue siendo más lento. En 1000 elementos el cálculo ya ocupa casi todo el tiempo paralelo, y el overhead es pequeño, pero usar 4 hilos apenas cambia el resultado respecto a 2.
 
-Esto ocurre porque el `#pragma omp ordered` obliga a hacer las comparaciones e intercambios en el mismo orden que en la versión secuencial. Los hilos se reparten las iteraciones del segundo bucle, pero luego esperan su turno para entrar en ese pragma, así que el trabajo útil sigue siendo casi en secuancial.
+Esto ocurre porque el `#pragma omp ordered` obliga a hacer las comparaciones e intercambios en el mismo orden que en la versión secuencial. Los hilos se reparten las iteraciones del segundo bucle, pero luego esperan su turno para entrar en ese pragma, así que el trabajo útil sigue siendo casi en secuencial.
 También realizamos pruebas colocando `#pragma omp for` al primer bucle en vez de al segundo, pero esa variante obtuvo un rendimiento todavía peor.
 
 Por tanto, esta paralelización de Bubble Sort es desaconsejable. El `ordered` impide aprovechar de verdad los hilos, y usar más hilos aumenta las esperas y el overhead sin reducir el tiempo total.
@@ -201,9 +202,10 @@ for (int iteration = 0; iteration < 100; iteration++) {
 
 Generamos el sistema con una diagonal grande para que las iteraciones se acerquen a la solución. Hacemos 100 iteraciones.
 
-Utilizamos `#pragma omp parallel` para crear la región paralela. El bucle de iteraciones lo mantenemos igual, porque cada vuelta depende de la anterior. Dentro de cada iteración, utilizamos `#pragma omp for` para repartir las filas entre los hilos: podemos calcular cada `nextSolution[row]` a la vez, ya que solo usa la solución de la iteración anterior. Después, otro `#pragma omp for` copia `nextSolution` a la solución. Al terminar cada `omp for` hay una barrera implícita, así que todos los hilos esperan antes de copiar y antes de empezar la siguiente iteración. Además, variamos el tamaño de la muestra y el número de hilos para medir el tiempo de cálculo del hilo más lento y el overhead de la región paralela frente a la solución secuencial.
+Utilizamos `#pragma omp parallel` para crear la región paralela. El bucle de iteraciones lo mantenemos igual, porque cada vuelta depende de la anterior. Dentro de cada iteración, utilizamos `#pragma omp for` para repartir las filas entre los hilos: podemos calcular cada `nextSolution[row]` a la vez, ya que solo usa la solución de la iteración anterior. Después, otro `#pragma omp for` copia `nextSolution` a la solución. Al terminar cada `omp for` hay una barrera implícita, así que todos los hilos esperan antes de copiar y antes de empezar la siguiente iteración. 
 
 ### Resultados
+Variamos el tamaño de la muestra y el número de hilos para medir el tiempo de cálculo del hilo más lento y el overhead de la región paralela frente a la solución secuencial.
 
 | Tamaño | Hilos | Secuencial (s) | Paralelo (s) | Tiempo de cálculo (s) | Overhead región paralela (s) | Veces respecto al secuencial |
 |---:|---:|---:|---:|---:|---:|---:|
@@ -222,4 +224,4 @@ Con un tamaño de muestra pequeño el paralelo tarda más que el secuencial. Con
 
 A partir de 100 ecuaciones el cálculo ya compensa, y el paralelo tarda menos que el secuencial. Con 100 y 4 hilos el paralelo es 2.75 veces el secuencial. Con 15 hilos el overhead sube y el tiempo paralelo empeora un poco respecto a 4 hilos. En 2000 ecuaciones la diferencia es mayor: con 4 hilos el paralelo es 3.66 veces el secuencial, y con 16 hilos llega a 7.11. El overhead sigue creciendo, pero el cálculo baja lo suficiente como para que usar más hilos todavía mejore el tiempo total.
 
-Por tanto, la paralelización es beneficiosa al utilizar sistemas grandes, donde el ahorro de tiempo en el cálculo compensa los costes de la paralelización. En cambio, resulta contraproducente cuando el tamaño de la muestra es pequeño o utilizamos demasiados hilos para ese tamaño, ya que el overhead de OpenMP supera el tiempo que ahorramos al repartir el trabajo.
+Por tanto, la paralelización merece la pena al utilizar sistemas grandes, donde el ahorro de tiempo en el cálculo compensa los costes de la paralelización. En cambio, cuando el tamaño de la muestra es pequeño o utilizamos demasiados hilos para ese tamaño, no compensa, ya que el overhead de OpenMP supera el tiempo que ahorramos al repartir el trabajo.
