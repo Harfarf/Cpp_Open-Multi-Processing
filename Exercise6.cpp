@@ -53,6 +53,11 @@ void Exercise6::Start()
 {
 	cout << "Insert thread amount" << endl;
 	cin >> threadAmount;
+	cout << "Enter Grid Rows" << endl;
+	cin >> gridSizeX;
+	cout << "Enter Grid Columns" << endl;
+	cin >> gridSizeY;
+
 
 	currentGrid = GenerateGrid(gridSizeX, gridSizeY);
 	DisplayGrid();

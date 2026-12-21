@@ -244,7 +244,7 @@ El programa termina cuando no queda ninguna celda viva o cuando la rejilla deja 
 
 ### Proceso
 
-Generamos una rejilla de 20 × 50 con un 20 % de celdas vivas al azar. Hacemos una copia de la rejilla para evitar sobreescribir datos sobre el grid final.
+Generamos una rejilla de X × Y medidas, con un 20 % de celdas vivas al azar. Hacemos una copia de la rejilla para evitar sobreescribir datos sobre el grid final.
 
 Hemos usado OpenMP para paralelizar algunas funcionalidades. En el bucle principal utilizamos `#pragma omp parallel` y `#pragma omp for collapse(2)` para repartir entre los hilos la comprobación de la situación de cada celda. Como las celdas consultan una copia de la rejilla, el cálculo no necesita hacerse en un orden concreto, y por eso se puede repartir bien entre los hilos.
 El recuento de celdas vivas también lo hacemos en paralelo, con `#pragma omp for collapse(2) reduction(+:aliveCells)`. Al terminar cada `omp for` hay una barrera implícita, así que todos los hilos esperan antes de mostrar la rejilla y antes de empezar la siguiente generación. 
