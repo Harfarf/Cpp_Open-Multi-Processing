@@ -53,10 +53,12 @@ void Exercise6::Start()
 	while (CountAliveCells() > 0)
 	{
 		this_thread::sleep_for(chrono::milliseconds(iterationTimeMs));
+
+		vector<vector<Cell>> gridCopy = currentGrid;
 		
 		for (int row = 0; row < currentGrid.size(); row++) {
 			for (int column = 0; column < currentGrid[row].size(); column++) {
-				currentGrid[row][column].CheckSurroundings(currentGrid, row, column);
+				currentGrid[row][column].CheckSurroundings(gridCopy, row, column);
 			}
 		};
 
