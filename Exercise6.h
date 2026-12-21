@@ -14,6 +14,10 @@ class Cell
 		};
 		~Cell() {};
 
+		bool operator==(const Cell& other) const {
+			return isAlive == other.isAlive;
+		};
+
 		void CheckSurroundings(const vector<vector<Cell>>& currentGrid, const int row, const int col);
 		bool isAlive = false;
 };
