@@ -34,6 +34,7 @@ class Exercise6
 		int gridSizeY = 50;
 		int initialAlivePercentage = 20;
 		static constexpr int iterationTimeMs = 300;
+		int threadAmount = 5;
 
 	public:
 		void Start();

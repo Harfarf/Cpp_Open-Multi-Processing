@@ -39,7 +39,7 @@ int Exercise6::CountAliveCells()
 				aliveCells += 1;
 			}
 		}
-	};
+	}
 	printf("\n --------------- Cells alive: %i ---------------\n", aliveCells);
 	return aliveCells;
 }
@@ -55,11 +55,15 @@ void Exercise6::Start()
 
 		const vector<vector<Cell>> gridCopy = currentGrid;
 		
-		for (int row = 0; row < currentGrid.size(); row++) {
-			for (int column = 0; column < currentGrid[row].size(); column++) {
-				currentGrid[row][column].CheckSurroundings(gridCopy, row, column);
+		#pragma omp parallel num_threads(threadAmount)
+		{
+			#pragma omp for collapse(2)
+			for (int row = 0; row < currentGrid.size(); row++) {
+				for (int column = 0; column < currentGrid[row].size(); column++) {
+					currentGrid[row][column].CheckSurroundings(gridCopy, row, column);
+				}
 			}
-		};
+		}
 
 		if (currentGrid == gridCopy) {
 			printf("No changes detected");
@@ -92,7 +96,7 @@ void Cell::CheckSurroundings(const vector<vector<Cell>>& mainGrid, const int cel
 				if (mainGrid[row][column].isAlive) aliveNeighbors += 1;
 			}
 		}
-	};
+	}
 
 
 
