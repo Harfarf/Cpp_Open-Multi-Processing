@@ -225,3 +225,15 @@ Con un tamaño de muestra pequeño el paralelo tarda más que el secuencial. Con
 A partir de 100 ecuaciones el cálculo ya compensa, y el paralelo tarda menos que el secuencial. Con 100 y 4 hilos el paralelo es 2.75 veces el secuencial. Con 15 hilos el overhead sube y el tiempo paralelo empeora un poco respecto a 4 hilos. En 2000 ecuaciones la diferencia es mayor: con 4 hilos el paralelo es 3.66 veces el secuencial, y con 16 hilos llega a 7.11. El overhead sigue creciendo, pero el cálculo baja lo suficiente como para que usar más hilos todavía mejore el tiempo total.
 
 Por tanto, la paralelización merece la pena al utilizar sistemas grandes, donde el ahorro de tiempo en el cálculo compensa los costes de la paralelización. En cambio, cuando el tamaño de la muestra es pequeño o utilizamos demasiados hilos para ese tamaño, no compensa, ya que el overhead de OpenMP supera el tiempo que ahorramos al repartir el trabajo.
+
+
+
+<br><br>
+## (6) Autómata Celular: Game of Life
+
+### Resultados
+
+![Game of Life](Results/GameOfLife_Cpp.gif)
+
+
+### Conclusiones
