@@ -14,7 +14,7 @@ class Cell
 		};
 		~Cell() {};
 
-		void CheckSurroundings(int row, int col);
+		void CheckSurroundings(vector<vector<Cell>> currentGrid, int row, int col);
 		bool isAlive = false;
 };
 
@@ -29,6 +29,7 @@ class Exercise6
 		int gridSizeX = 20;
 		int gridSizeY = 50;
 		int initialAlivePercentage = 20;
+		static constexpr int iterationTimeMs = 300;
 
 	public:
 		void Start();

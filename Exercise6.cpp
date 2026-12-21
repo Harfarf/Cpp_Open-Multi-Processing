@@ -15,6 +15,9 @@ vector<vector<Cell>> Exercise6::GenerateGrid(int rows, int columns)
 
 void Exercise6::DisplayGrid()
 {
+	system("clear");
+	system("cls");
+
 	for (int row = 0; row < currentGrid.size(); row++) {
 		for (int column = 0; column < currentGrid[row].size(); column++) {
 			if (currentGrid[row][column].isAlive) {
@@ -49,22 +52,43 @@ void Exercise6::Start()
 
 	while (CountAliveCells() > 0)
 	{
-		this_thread::sleep_for(chrono::seconds(1));
+		this_thread::sleep_for(chrono::milliseconds(iterationTimeMs));
 		
 		for (int row = 0; row < currentGrid.size(); row++) {
 			for (int column = 0; column < currentGrid[row].size(); column++) {
-				currentGrid[row][column].CheckSurroundings(row, column);
+				currentGrid[row][column].CheckSurroundings(currentGrid, row, column);
 			}
 		};
+
+		DisplayGrid();
 	}
-	printf("Game Ended");
+	printf("============== Game Ended ==============");
 }
 
 
 
-void Cell::CheckSurroundings(int row, int col)
+void Cell::CheckSurroundings(vector<vector<Cell>> mainGrid, int cellRow, int cellCol)
 {
-	int aliveNeighbors = 0; //TODO
+	int aliveNeighbors = 0;
+
+	for (int row = 0; row < mainGrid.size(); row++) {
+		for (int column = 0; column < mainGrid[row].size(); column++) {
+			if (row == cellRow && (column == cellCol + 1 || column == cellCol - 1)) {
+				if(mainGrid[row][column].isAlive) aliveNeighbors += 1;
+			}
+			else if (column == cellCol && (row == cellRow + 1 || row == cellRow - 1)) {
+				if (mainGrid[row][column].isAlive) aliveNeighbors += 1;
+			}
+			else if (column == cellCol - 1 && (row == cellRow + 1 || row == cellRow - 1)) {
+				if (mainGrid[row][column].isAlive) aliveNeighbors += 1;
+			}
+			else if (column == cellCol + 1 && (row == cellRow + 1 || row == cellRow - 1)) {
+				if (mainGrid[row][column].isAlive) aliveNeighbors += 1;
+			}
+		}
+	};
+
+
 
 	if (isAlive) {
 		if (aliveNeighbors < 2) {
