@@ -61,6 +61,8 @@ void Exercise6::Start()
 			}
 		};
 
+		if (currentGrid == gridCopy) printf("No changes detected"); break;
+
 		DisplayGrid();
 	}
 	printf("============== Game Ended ==============");
