@@ -15,7 +15,6 @@ vector<vector<Cell>> Exercise6::GenerateGrid(int rows, int columns)
 
 void Exercise6::DisplayGrid()
 {
-	system("clear");
 	system("cls");
 
 	for (int row = 0; row < currentGrid.size(); row++) {
@@ -54,7 +53,7 @@ void Exercise6::Start()
 	{
 		this_thread::sleep_for(chrono::milliseconds(iterationTimeMs));
 
-		vector<vector<Cell>> gridCopy = currentGrid;
+		const vector<vector<Cell>> gridCopy = currentGrid;
 		
 		for (int row = 0; row < currentGrid.size(); row++) {
 			for (int column = 0; column < currentGrid[row].size(); column++) {
@@ -69,7 +68,7 @@ void Exercise6::Start()
 
 
 
-void Cell::CheckSurroundings(vector<vector<Cell>> mainGrid, int cellRow, int cellCol)
+void Cell::CheckSurroundings(const vector<vector<Cell>>& mainGrid, const int cellRow, const int cellCol)
 {
 	int aliveNeighbors = 0;
 

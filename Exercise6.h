@@ -14,7 +14,7 @@ class Cell
 		};
 		~Cell() {};
 
-		void CheckSurroundings(vector<vector<Cell>> currentGrid, int row, int col);
+		void CheckSurroundings(const vector<vector<Cell>>& currentGrid, const int row, const int col);
 		bool isAlive = false;
 };
 
