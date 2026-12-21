@@ -51,6 +51,9 @@ int Exercise6::CountAliveCells()
 
 void Exercise6::Start()
 {
+	cout << "Insert thread amount" << endl;
+	cin >> threadAmount;
+
 	currentGrid = GenerateGrid(gridSizeX, gridSizeY);
 	DisplayGrid();
 
