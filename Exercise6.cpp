@@ -58,6 +58,7 @@ void Exercise6::Start()
 	cout << "Enter Grid Columns" << endl;
 	cin >> gridSizeY;
 
+	double timeInitParallel = 0, timeEndParallel = 0, timeEndFirstCellSetup = 0;
 
 	currentGrid = GenerateGrid(gridSizeX, gridSizeY);
 	DisplayGrid();
@@ -67,7 +68,8 @@ void Exercise6::Start()
 		this_thread::sleep_for(chrono::milliseconds(iterationTimeMs));
 
 		const vector<vector<Cell>> gridCopy = currentGrid;
-		
+
+		if (timeInitParallel == 0) timeInitParallel = omp_get_wtime();
 		#pragma omp parallel num_threads(threadAmount)
 		{
 			#pragma omp for collapse(2)
@@ -77,6 +79,7 @@ void Exercise6::Start()
 				}
 			}
 		}
+		if (timeEndFirstCellSetup == 0) timeEndFirstCellSetup = omp_get_wtime();
 
 		if (currentGrid == gridCopy) {
 			printf("No changes detected");
@@ -85,7 +88,12 @@ void Exercise6::Start()
 
 		DisplayGrid();
 	}
-	printf("============== Game Ended ==============");
+	timeEndParallel = omp_get_wtime();
+
+	
+	printf("============== Game Ended ==============\n");
+	printf("Primera generacion: %f seconds\n", timeEndFirstCellSetup - timeInitParallel);
+	printf("Parallel Time: %f seconds\n", timeEndParallel - timeInitParallel);
 }
 
 

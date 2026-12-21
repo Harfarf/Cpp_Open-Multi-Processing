@@ -251,6 +251,19 @@ El recuento de celdas vivas también lo hacemos en paralelo, con `#pragma omp fo
 
 ### Resultados
 
+Medimos el tiempo de actualizar las celdas en la primera generación, con distintos tamaños de rejilla y número de hilos.
+
+| Tamaño | Hilos | Primera generación (s) |
+|---:|---:|---:|
+| 20 × 50 | 2 | 0.0040 |
+| 20 × 50 | 4 | 0.0025 |
+| 20 × 50 | 8 | 0.0037 |
+| 100 × 100 | 2 | 0.3369 |
+| 100 × 100 | 8 | 0.1903 |
+| 200 × 200 | 2 | 4.3465 |
+| 200 × 200 | 4 | 2.7302 |
+| 200 × 200 | 8 | 2.2259 |
+
 Las celdas vivas aparecen como `X` y las muertas como un espacio. Debajo se indica cuántas celdas siguen vivas en cada generación.
 
 ![Game of Life](Results/GameOfLife_Cpp.gif)
@@ -261,6 +274,10 @@ Al principio la rejilla está bastante llena, con al rededor de 177 celdas vivas
 
 Aunque partimos de una rejilla aleatoria, debido a las reglas definidas vemos siempre aparecer patrones reconocibles a lo largo de las distintas generaciones: bloques quietos, figuras que se desplazan y otras que oscilan.
 
-La paralelización encaja bien en este problema ya que hay varios bucles dobles que recorren la rejilla en distintas ocasiones. En nuestro caso, OpenMP nos permite repartir el trabajo de cada generación entre varios hilos, tanto al actualizar las celdas como al contar las que siguen vivas.
+La paralelización encaja bien en este problema ya que hay varios bucles dobles que recorren la rejilla en distintas 
+ocasiones. En nuestro caso, OpenMP nos permite repartir el trabajo de cada generación entre varios hilos, tanto al 
+actualizar las celdas como al contar las que siguen vivas.
 
-Si el tamaño de la rejilla es pequeño, en cada generación hay pocas celdas que repartir entre los hilos, pero cuanto más grande es la rejilla, más beneficiosa es esta paralelización, permitiendo así ahorrar recursos y acelerar tiempos.
+La paralelización compensa al calcular las celdas de una rejilla grande. En 20 × 50 una generación dura milésimas y pasar de 4 a 8 hilos apenas cambia el tiempo. En 200 × 200, con 2 hilos tarda más de 4 segundos y con 8 baja a poco más de 2.
+
+En la partida que mostramos en el video no compensa. La rejilla es pequeña y cada vuelta espera 300 ms, así que casi todo el tiempo se va en la pausa y en el dibujado. Cambiar el número de hilos apenas modifica la duración de la partida.
