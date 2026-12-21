@@ -33,10 +33,15 @@ void Exercise6::DisplayGrid()
 int Exercise6::CountAliveCells()
 {
 	int aliveCells = 0;
-	for (int row = 0; row < currentGrid.size(); row++) {
-		for (int column = 0; column < currentGrid[row].size(); column++) {
-			if (currentGrid[row][column].isAlive) {
-				aliveCells += 1;
+
+	#pragma omp parallel num_threads(threadAmount)
+	{
+		#pragma omp for collapse(2) reduction(+:aliveCells)
+		for (int row = 0; row < currentGrid.size(); row++) {
+			for (int column = 0; column < currentGrid[row].size(); column++) {
+				if (currentGrid[row][column].isAlive) {
+					aliveCells += 1;
+				}
 			}
 		}
 	}
