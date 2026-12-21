@@ -231,9 +231,36 @@ Por tanto, la paralelización merece la pena al utilizar sistemas grandes, donde
 <br><br>
 ## (6) Autómata Celular: Game of Life
 
+El ejercicio consiste en programar un autómata celular: un conjunto de elementos que evoluciona de forma iterativa de acuerdo a un determinado tipo de reglas. Hemos elegido el juego de la vida.
+
+Cada celda de la rejilla puede estar viva o muerta. En cada generación, el estado de cada celda depende de sus ocho vecinas:
+
+- Una celda viva con menos de 2 vecinas vivas muere por soledad.
+- Una celda viva con 2 o 3 vecinas vivas sigue viva.
+- Una celda viva con más de 3 vecinas vivas muere por superpoblación.
+- Una celda muerta con exactamente 3 vecinas vivas nace.
+
+El programa termina cuando no queda ninguna celda viva o cuando la rejilla deja de cambiar.
+
+### Proceso
+
+Generamos una rejilla de 20 × 50 con un 20 % de celdas vivas al azar. Hacemos una copia de la rejilla para evitar sobreescribir datos sobre el grid final.
+
+Hemos usado OpenMP para paralelizar algunas funcionalidades. En el bucle principal utilizamos `#pragma omp parallel` y `#pragma omp for collapse(2)` para repartir entre los hilos la comprobación de la situación de cada celda. Como las celdas consultan una copia de la rejilla, el cálculo no necesita hacerse en un orden concreto, y por eso se puede repartir bien entre los hilos.
+El recuento de celdas vivas también lo hacemos en paralelo, con `#pragma omp for collapse(2) reduction(+:aliveCells)`. Al terminar cada `omp for` hay una barrera implícita, así que todos los hilos esperan antes de mostrar la rejilla y antes de empezar la siguiente generación. 
+
 ### Resultados
+
+Las celdas vivas aparecen como `X` y las muertas como un espacio. Debajo se indica cuántas celdas siguen vivas en cada generación.
 
 ![Game of Life](Results/GameOfLife_Cpp.gif)
 
+Al principio la rejilla está bastante llena, con al rededor de 177 celdas vivas. En las primeras generaciones muchas mueren por soledad o por superpoblación, y el número de celdas vivas baja. Después quedan grupos más pequeños: algunos se quedan quietos, otros oscilan y otros se desplazan por la rejilla. La simulación termina cuando el sistema deja de cambiar o cuando no quedan celdas vivas en pantalla.
 
 ### Conclusiones
+
+Aunque partimos de una rejilla aleatoria, debido a las reglas definidas vemos siempre aparecer patrones reconocibles a lo largo de las distintas generaciones: bloques quietos, figuras que se desplazan y otras que oscilan.
+
+La paralelización encaja bien en este problema ya que hay varios bucles dobles que recorren la rejilla en distintas ocasiones. En nuestro caso, OpenMP nos permite repartir el trabajo de cada generación entre varios hilos, tanto al actualizar las celdas como al contar las que siguen vivas.
+
+Si el tamaño de la rejilla es pequeño, en cada generación hay pocas celdas que repartir entre los hilos, pero cuanto más grande es la rejilla, más beneficiosa es esta paralelización, permitiendo así ahorrar recursos y acelerar tiempos.
