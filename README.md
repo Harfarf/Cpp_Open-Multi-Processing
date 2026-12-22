@@ -1,5 +1,14 @@
 # OpenMP en C++
 
+## Proyecto y Ejecución
+
+Este proyecto trata el uso de OpenMP y threads en C++.
+
+Todo el proyecto se ejecuta desde `Main.cpp`. Para probar un ejercicio hay que descomentar su bloque y dejar comentados los demás.
+
+
+
+<br><br>
 ## (1) Paralelizar un bucle `for`
 
 El ejercicio consiste en paralelizar el siguiente bucle utilizando OpenMP:
