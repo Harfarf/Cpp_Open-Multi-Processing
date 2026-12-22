@@ -284,7 +284,7 @@ En la partida que mostramos en el video la paralelización no compensa. La rejil
 
 
 <br><br>
-## Conclusión
+## ------- Conclusiones Finales -------
 
 La paralelización es un recurso interesante en ciertos casos, pero no siempre compensa su uso. En sistemas pequeños, en general, casi nunca merece la pena: el trabajo es tan corto que el overhead de OpenMP supera el tiempo que se ahorra al repartirlo, y usar más hilos empeora el resultado.
 
