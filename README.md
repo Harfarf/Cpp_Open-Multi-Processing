@@ -126,7 +126,7 @@ El overhead de la región paralela crece al aumentar el número de hilos. El val
 
 Con pocos trapecios el overhead de la región paralela supera el tiempo del cálculo. La función es demasiado corta y casi todo el tiempo se va en crear la región paralela, así que usar más hilos solo empeora el resultado.
 
-A partir de un millón de trapecios el cálculo ya si compensa, y el paralelo tarda menos que el secuencial. Con muchos trapecios, usar más hilos sigue bajando el tiempo, pero no en la misma proporción, y el overhead sigue creciendo.
+A partir de un millón de trapecios el cálculo ya sí compensa, y el paralelo tarda menos que el secuencial. Con muchos trapecios, usar más hilos sigue bajando el tiempo, pero no en la misma proporción, y el overhead sigue creciendo.
 
 Por tanto, la paralelización es ineficaz cuando el número de trapecios es pequeño o utilizamos demasiados hilos para ese tamaño, ya que el overhead de OpenMP supera el tiempo que ahorramos al repartir el trabajo. Sin embargo, sí que es beneficiosa al utilizar muchos trapecios y pocos hilos, donde el ahorro de tiempo en el cálculo compensa los costes de la paralelización.
 
@@ -277,15 +277,13 @@ Las celdas vivas aparecen como `X` y las muertas como un espacio. Debajo se indi
 
 ![Game of Life](Results/GameOfLife_Cpp.gif)
 
-Al principio la rejilla está bastante llena, con al rededor de 177 celdas vivas. En las primeras generaciones muchas mueren por soledad o por superpoblación, y el número de celdas vivas baja. Después quedan grupos más pequeños: algunos se quedan quietos, otros oscilan y otros se desplazan por la rejilla. La simulación termina cuando el sistema deja de cambiar o cuando no quedan celdas vivas en pantalla.
+Al principio la rejilla está bastante llena, con alrededor de 177 celdas vivas. En las primeras generaciones muchas mueren por soledad o por superpoblación, y el número de celdas vivas baja. Después quedan grupos más pequeños: algunos se quedan quietos, otros oscilan y otros se desplazan por la rejilla. La simulación termina cuando el sistema deja de cambiar o cuando no quedan celdas vivas en pantalla.
 
 ### Conclusiones
 
 Aunque partimos de una rejilla aleatoria, debido a las reglas definidas vemos siempre aparecer patrones reconocibles a lo largo de las distintas generaciones: bloques quietos, figuras que se desplazan y otras que oscilan.
 
-La paralelización encaja bien en este problema ya que hay varios bucles dobles que recorren la rejilla en distintas 
-ocasiones. En nuestro caso, OpenMP nos permite repartir el trabajo de cada generación entre varios hilos, tanto al 
-actualizar las celdas como al contar las que siguen vivas.
+La paralelización encaja bien en este problema ya que hay varios bucles dobles que recorren la rejilla en distintas ocasiones. En nuestro caso, OpenMP nos permite repartir el trabajo de cada generación entre varios hilos, tanto al actualizar las celdas como al contar las que siguen vivas.
 
 La paralelización compensa al calcular las celdas de una rejilla grande. En 20 × 50 una generación dura milésimas de segundo, y pasar de 4 a 8 hilos apenas cambia el tiempo, mientras que en 200 × 200, con 2 hilos tarda más de 4 segundos y con 8 baja a poco más de 2.
 
