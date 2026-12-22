@@ -292,7 +292,7 @@ En sistemas grandes, en cambio, sí puede ayudar. Cuando el cálculo se puede re
 
 
 <br>
----
+<hr>
 
 Autora: Lucía Fernández Tamargo
 Asignatura: Programación Avanzada C++
