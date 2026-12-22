@@ -58,7 +58,7 @@ void Exercise4::Start()
 	timeEndSecuential = omp_get_wtime();
 
 
-	// Paralel (Bubble Sort)
+	// Parallel (Bubble Sort)
 	timeInitParallel = omp_get_wtime();
 	#pragma omp parallel num_threads(ThreadAmount)
 	{
@@ -119,7 +119,7 @@ void Exercise4::Start()
 	printf("Same Result: %s\n", sameResult ? "Yes" : "No");
 	cout << "Secuential Result:" << endl;
 	PrintArray(arraySecuential);
-	cout << "Paralel Result:" << endl;
+	cout << "Parallel Result:" << endl;
 	PrintArray(arrayParallel);
 	cout << "-----------------------------------" << endl;
 	printf("Secuential Time: %f seconds\n", timeEndSecuential - timeInitSecuential);

@@ -125,7 +125,7 @@ void Exercise5::Start()
 	sequentialSolution = Jacobi(coefficients, independentTerms, sampleSize);
 	timeEndSecuential = omp_get_wtime();
 
-	// Paralel
+	// Parallel
 	timeInitParallel = omp_get_wtime();
 	parallelSolution = JacobiParallel(coefficients, independentTerms, sampleSize, threadAmount);
 	timeEndParallel = omp_get_wtime();

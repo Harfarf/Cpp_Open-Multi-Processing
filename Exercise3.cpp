@@ -36,7 +36,7 @@ void Exercise3::Start()
     timeEndSecuential = omp_get_wtime();
 
 
-    // Paralel
+    // Parallel
     timeInitParallel = omp_get_wtime();
     piParallel = 0.0;
     #pragma omp parallel num_threads(threadAmount)

@@ -14,7 +14,7 @@ void Exercise1::Start()
     vector<int> x(VectorLength), y(VectorLength);
 
     int num_threads;
-    double timeParallelInit, timeParalelEnd;
+    double timeParallelInit, timeParallelEnd;
     double* timeThreadsInit, * timeThreadsEnd;
     double* timeForLoopInit, * timeForLoopEnd;
     double* timeCriticalInit, * timeCriticalEnd;
@@ -35,7 +35,7 @@ void Exercise1::Start()
 
 
 
-    // Paralel
+    // Parallel
     timeParallelInit = omp_get_wtime();
     #pragma omp parallel num_threads(ThreadAmount)
     {
@@ -80,7 +80,7 @@ void Exercise1::Start()
 
         timeThreadsEnd[thread_number] = omp_get_wtime();
     }
-    timeParalelEnd = omp_get_wtime();
+    timeParallelEnd = omp_get_wtime();
 
     for (int i = 0; i < num_threads; i++)
     {
@@ -103,14 +103,14 @@ void Exercise1::Start()
         if (criticalTime > slowestCriticalTime) slowestCriticalTime = criticalTime;
     }
 
-    double totalParallelTime = timeParalelEnd - timeParallelInit;
+    double totalParallelTime = timeParallelEnd - timeParallelInit;
 	double totalSecuentialTime = timeEndSecuential - timeInitSecuential;
     double overhead = totalParallelTime - slowestThreadTime - slowestBarrierTime - slowestCriticalTime;
 
 
     cout << "--------------RESULTS--------------" << endl;
     cout << "Secuential Time: " << totalSecuentialTime << " seconds" << endl;
-    cout << "Paralel Time: " << totalParallelTime << " seconds" << endl;
+    cout << "Parallel Time: " << totalParallelTime << " seconds" << endl;
     cout << "-----------------------------------" << endl;
     cout << "Slowest Thread Time (Computation Time): " << slowestThreadTime << " seconds" << endl;
     cout << "Slowest Barrier Time (Synchronization Time): " << slowestBarrierTime << " seconds" << endl;

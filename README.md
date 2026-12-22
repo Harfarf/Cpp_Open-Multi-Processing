@@ -50,7 +50,7 @@ for (int row = 0; row < MatrixRows; row++) {
 matrixAverage /= (MatrixRows * MatrixColums);
 ```
 
-Utilizamos `#pragma omp parallel` y `#pragma omp for collapse(2) reduction(+:matrixAverageParalel)` para unir las iteraciones de los dos bucles y repartirlas entre los hilos, sumando los resultados. La división final la hacemos en un `#pragma omp single` para que solo un hilo la ejecute. Además, variamos el tamaño de la matriz y el número de hilos (`ThreadAmount`) para medir el tiempo de cálculo del hilo más lento y el overhead de la región paralela frente a la solución secuencial.
+Utilizamos `#pragma omp parallel` y `#pragma omp for collapse(2) reduction(+:matrixAverageParallel)` para unir las iteraciones de los dos bucles y repartirlas entre los hilos, sumando los resultados. La división final la hacemos en un `#pragma omp single` para que solo un hilo la ejecute. Además, variamos el tamaño de la matriz y el número de hilos (`ThreadAmount`) para medir el tiempo de cálculo del hilo más lento y el overhead de la región paralela frente a la solución secuencial.
 
 ### Resultados
 

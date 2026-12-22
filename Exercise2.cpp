@@ -27,7 +27,7 @@ void Exercise2::Start()
     int total_thread_amount;
     double slowestThreadTime = 0.0;
     double matrixAverage = 0;
-    double matrixAverageParalel = 0;
+    double matrixAverageParallel = 0;
 	vector<vector<double>> matrix = GenerateMatrix(MatrixRows, MatrixColums);
     double timeInitSecuential, timeEndSecuential;
     double timeInitParallel, timeEndParallel;
@@ -45,7 +45,7 @@ void Exercise2::Start()
     timeEndSecuential = omp_get_wtime();
 
 
-    // Paralel
+    // Parallel
     timeInitParallel = omp_get_wtime();
     #pragma omp parallel num_threads(ThreadAmount)
     {
@@ -60,17 +60,17 @@ void Exercise2::Start()
         int current_thread_number = omp_get_thread_num();
 
         timeInitForLoop[current_thread_number] = omp_get_wtime();
-        #pragma omp for collapse(2) reduction(+:matrixAverageParalel)
+        #pragma omp for collapse(2) reduction(+:matrixAverageParallel)
 		for (int row = 0; row < MatrixRows; row++) {
 			for (int column = 0; column < MatrixColums; column++) {
-                matrixAverageParalel += matrix[row][column];
+                matrixAverageParallel += matrix[row][column];
 			}
 		}
         timeEndForLoop[current_thread_number] = omp_get_wtime();
 
         #pragma omp single
         {
-		    matrixAverageParalel /= (MatrixRows * MatrixColums);
+		    matrixAverageParallel /= (MatrixRows * MatrixColums);
         }
 
     }
@@ -90,7 +90,7 @@ void Exercise2::Start()
     cout << "--------------RESULTS--------------" << endl;
     printf("Thread Amount: %u, Matrix Size: %u x %u\n", ThreadAmount, MatrixRows, MatrixColums);
 	printf("Matrix Average (Secuential): %f\n", matrixAverage);
-	printf("Matrix Average (Parallel): %f\n", matrixAverageParalel);
+	printf("Matrix Average (Parallel): %f\n", matrixAverageParallel);
     cout << "-----------------------------------" << endl;
     printf("Secuential Time: %f seconds\n", timeEndSecuential - timeInitSecuential);
 	printf("Parallel Time: %f seconds\n", timeEndParallel - timeInitParallel);
