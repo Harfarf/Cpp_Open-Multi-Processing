@@ -278,6 +278,14 @@ La paralelización encaja bien en este problema ya que hay varios bucles dobles 
 ocasiones. En nuestro caso, OpenMP nos permite repartir el trabajo de cada generación entre varios hilos, tanto al 
 actualizar las celdas como al contar las que siguen vivas.
 
-La paralelización compensa al calcular las celdas de una rejilla grande. En 20 × 50 una generación dura milésimas y pasar de 4 a 8 hilos apenas cambia el tiempo. En 200 × 200, con 2 hilos tarda más de 4 segundos y con 8 baja a poco más de 2.
+La paralelización compensa al calcular las celdas de una rejilla grande. En 20 × 50 una generación dura milésimas de segundo, y pasar de 4 a 8 hilos apenas cambia el tiempo, mientras que en 200 × 200, con 2 hilos tarda más de 4 segundos y con 8 baja a poco más de 2.
 
-En la partida que mostramos en el video no compensa. La rejilla es pequeña y cada vuelta espera 300 ms, así que casi todo el tiempo se va en la pausa y en el dibujado. Cambiar el número de hilos apenas modifica la duración de la partida.
+En la partida que mostramos en el video la paralelización no compensa. La rejilla es pequeña y cada vuelta espera 300 ms, así que casi todo el tiempo se va en la pausa y en el dibujado, y cambiar el número de hilos apenas modifica la duración de la partida.
+
+
+<br><br>
+## Conclusión
+
+La paralelización es un recurso interesante en ciertos casos, pero no siempre compensa su uso. En sistemas pequeños, en general, casi nunca merece la pena: el trabajo es tan corto que el overhead de OpenMP supera el tiempo que se ahorra al repartirlo, y usar más hilos empeora el resultado.
+
+En sistemas grandes, en cambio, sí puede ayudar. Cuando el cálculo se puede repartir de verdad entre los hilos y el número de hilos es adecuado al tamaño del problema, el ahorro en el cálculo compensa esos costes, baja el tiempo de ejecución y aprovecha mejor los recursos, aunque si se usan demasiados hilos para el trabajo que hay, el overhead vuelve a crecer y esa mejora se pierde.
