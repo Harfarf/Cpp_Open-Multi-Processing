@@ -289,3 +289,11 @@ En la partida que mostramos en el video la paralelización no compensa. La rejil
 La paralelización es un recurso interesante en ciertos casos, pero no siempre compensa su uso. En sistemas pequeños, en general, casi nunca merece la pena: el trabajo es tan corto que el overhead de OpenMP supera el tiempo que se ahorra al repartirlo, y usar más hilos empeora el resultado.
 
 En sistemas grandes, en cambio, sí puede ayudar. Cuando el cálculo se puede repartir de verdad entre los hilos y el número de hilos es adecuado al tamaño del problema, el ahorro en el cálculo compensa esos costes, baja el tiempo de ejecución y aprovecha mejor los recursos, aunque si se usan demasiados hilos para el trabajo que hay, el overhead vuelve a crecer y esa mejora se pierde.
+
+
+<br>
+---
+
+Autora: Lucía Fernández Tamargo
+Asignatura: Programación Avanzada C++
+Curso 2026/27 — Máster en Computación Gráfica, RV y Simulación
